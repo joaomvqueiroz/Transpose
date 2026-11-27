@@ -55,6 +55,7 @@ flutter:
     - assets/qa_tone.wav
     - assets/piano/
     - assets/chords/
+    - assets/vocal/
     - assets/visual_refs/concert_guitarist_hd.png
     - assets/web/
     - assets/stems_licenses/

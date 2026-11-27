@@ -1,0 +1,1015 @@
+{
+  "versao": 1,
+  "atualizado_em": "2026-11-27",
+  "exercicios": [
+    {
+      "id": "respiracao-diafragmatica",
+      "nome": "Respiração diafragmática",
+      "categoria": "respiracao",
+      "nivel": "iniciante",
+      "duracao_seg": 60,
+      "repeticoes": "6 a 8 respirações",
+      "objetivo": "Encher a parte de baixo do pulmão sem tensionar ombros e pescoço, para ter ar com calma ao cantar.",
+      "passo_a_passo": [
+        "Fique em pé ou sentado com a coluna alongada e os ombros soltos.",
+        "Ponha uma mão na barriga e outra nas costelas de baixo.",
+        "Puxe o ar pelo nariz em 4 tempos, sentindo a barriga e as costelas se abrirem.",
+        "Solte o ar pela boca em 6 a 8 tempos, devagar, sem afundar o peito."
+      ],
+      "padrao_melodico": null,
+      "erros_comuns": [
+        "Levantar os ombros ao puxar o ar.",
+        "Encher só o peito.",
+        "Forçar a barriga para fora de forma rígida."
+      ],
+      "dicas": [
+        "Deitado de barriga para cima fica mais fácil sentir o movimento.",
+        "Puxe o ar pelo nariz e pela boca ao mesmo tempo quando estiver cantando de verdade."
+      ],
+      "pare_se": [
+        "Sentir tontura: volte a respirar normal por alguns segundos."
+      ],
+      "variacoes": [
+        "sopro-sss"
+      ],
+      "guia_melodia": null,
+      "videos": [
+        {
+          "youtube_id": "ik5E2_Rrltc",
+          "titulo": "Exercícios de Respiração para o Canto NA PRÁTICA (diafragma e intercostal)",
+          "canal": "Cantar Bem",
+          "idioma": "pt",
+          "inicio_seg": 358,
+          "fim_seg": 595,
+          "verificado": true,
+          "verificado_em": "2026-11-27",
+          "nota_curadoria": "Respiração baixa com a mão na barriga e depois nas costelas, sem levantar o peito."
+        }
+      ],
+      "tags": [
+        "respiracao",
+        "todas-as-vozes"
+      ]
+    },
+    {
+      "id": "sopro-sss",
+      "nome": "Sopro em «sss»",
+      "categoria": "respiracao",
+      "nivel": "iniciante",
+      "duracao_seg": 60,
+      "repeticoes": "3 a 4 séries",
+      "objetivo": "Treinar a saída de ar lenta e constante, que sustenta as frases longas.",
+      "passo_a_passo": [
+        "Puxe o ar com a respiração diafragmática.",
+        "Solte o ar num «sss» fino e contínuo, como um pneu esvaziando devagar.",
+        "Conte quantos segundos aguenta sem o som falhar nem ficar mais forte.",
+        "Descanse e repita, tentando ganhar um ou dois segundos por vez."
+      ],
+      "padrao_melodico": null,
+      "erros_comuns": [
+        "Soltar muito ar no começo e faltar no fim.",
+        "Apertar a garganta para segurar o ar.",
+        "Ir até esvaziar totalmente os pulmões."
+      ],
+      "dicas": [
+        "Uma variação é o «s» em staccato: «s-s-s-s» curtos, sentindo a barriga trabalhar."
+      ],
+      "pare_se": [
+        "Sentir tontura ou falta de ar.",
+        "O peito ou a garganta ficarem apertados."
+      ],
+      "variacoes": [
+        "respiracao-diafragmatica",
+        "staccato-ha"
+      ],
+      "guia_melodia": null,
+      "videos": [
+        {
+          "youtube_id": "ik5E2_Rrltc",
+          "titulo": "Exercícios de Respiração para o Canto NA PRÁTICA (diafragma e intercostal)",
+          "canal": "Cantar Bem",
+          "idioma": "pt",
+          "inicio_seg": 603,
+          "fim_seg": 690,
+          "verificado": true,
+          "verificado_em": "2026-11-27",
+          "nota_curadoria": "O «s» prolongado e contínuo, sem pressão e sem ir até o ar de reserva."
+        }
+      ],
+      "tags": [
+        "respiracao",
+        "folego"
+      ]
+    },
+    {
+      "id": "bocejo-suspiro",
+      "nome": "Bocejo e suspiro",
+      "categoria": "respiracao",
+      "nivel": "iniciante",
+      "duracao_seg": 60,
+      "repeticoes": "3 a 5 vezes",
+      "objetivo": "Abrir a garganta e soltar a laringe antes ou depois de cantar.",
+      "passo_a_passo": [
+        "Comece um bocejo de verdade, sentindo o fundo da boca se abrir.",
+        "No fim do bocejo, deixe sair um suspiro com som, do agudo para o grave.",
+        "Termine falando as vogais na voz de conversa: «a, é, i, ó, u».",
+        "Repita sem pressa."
+      ],
+      "padrao_melodico": "Deslize descendente, do agudo à voz de fala",
+      "erros_comuns": [
+        "Empurrar o som em vez de deixar cair.",
+        "Fazer o suspiro forte demais."
+      ],
+      "dicas": [
+        "Pode começar com a voz estalando bem grave (o «vocal fry») e deixá-la descer."
+      ],
+      "pare_se": [
+        "Sentir dor ou ardor na garganta.",
+        "A voz ficar rouca."
+      ],
+      "variacoes": [
+        "desaquecimento-descendente"
+      ],
+      "guia_melodia": "coolDown",
+      "videos": [
+        {
+          "youtube_id": "7roOxqSmBs8",
+          "titulo": "Como aquecer a voz para cantar - RÁPIDO [2 MIN]",
+          "canal": "Claudio Olliver Vocal Coach",
+          "idioma": "pt",
+          "inicio_seg": 173,
+          "fim_seg": 210,
+          "verificado": true,
+          "verificado_em": "2026-11-27",
+          "nota_curadoria": "O professor boceja com som e desce até a voz de fala dizendo as vogais."
+        }
+      ],
+      "tags": [
+        "relaxamento",
+        "laringe"
+      ]
+    },
+    {
+      "id": "vibracao-labios",
+      "nome": "Vibração de lábios (brrr)",
+      "categoria": "aquecimento_suave",
+      "nivel": "iniciante",
+      "duracao_seg": 90,
+      "repeticoes": "3 a 5 séries",
+      "objetivo": "Acordar a voz com pouco esforço, equilibrando o ar e a vibração.",
+      "passo_a_passo": [
+        "Solte ombros, pescoço e maxilar.",
+        "Feche os lábios de leve e sopre até eles vibrarem, como um motorzinho: brrr.",
+        "Segure numa nota confortável do meio da voz por 5 a 10 segundos.",
+        "Depois deslize a nota para cima e para baixo, como uma sirene pequena."
+      ],
+      "padrao_melodico": "Nota longa confortável; depois pequenas sirenes",
+      "erros_comuns": [
+        "Apertar demais os lábios e a vibração parar.",
+        "Empurrar o ar com força em vez de deixar fluir.",
+        "Levantar os ombros ao puxar o ar."
+      ],
+      "dicas": [
+        "Se os lábios não vibrarem, apoie um dedo em cada bochecha, perto do canto da boca.",
+        "Também dá para fazer a melodia da música que você vai cantar em brrr."
+      ],
+      "pare_se": [
+        "Sentir dor, ardor ou picada na garganta.",
+        "A voz ficar rouca durante o exercício."
+      ],
+      "variacoes": [
+        "vibracao-lingua",
+        "canudo"
+      ],
+      "guia_melodia": "longNote",
+      "videos": [
+        {
+          "youtube_id": "ccYEjUPNQ7w",
+          "titulo": "Aquecimento Vocal Rápido - Apenas Exercícios (Direto ao ponto)",
+          "canal": "Cantar Bem",
+          "idioma": "pt",
+          "inicio_seg": 11,
+          "fim_seg": 104,
+          "verificado": true,
+          "verificado_em": "2026-11-27",
+          "nota_curadoria": "Primeiro exercício da série: vibração de lábios ou de língua numa nota média, volume baixo."
+        },
+        {
+          "youtube_id": "CHjsg8ZJ9C0",
+          "titulo": "Treino Vocal Diário - Exercícios para ter uma voz bonita (10 minutos)",
+          "canal": "Cantar Bem",
+          "idioma": "pt",
+          "inicio_seg": 26,
+          "fim_seg": 146,
+          "verificado": true,
+          "verificado_em": "2026-11-27",
+          "nota_curadoria": "Mostra como apoiar as bochechas com os dedos e faz a vibração sobre uma música."
+        }
+      ],
+      "tags": [
+        "sovt",
+        "aquecimento",
+        "todas-as-vozes"
+      ]
+    },
+    {
+      "id": "vibracao-lingua",
+      "nome": "Vibração de língua (trrr)",
+      "categoria": "aquecimento_suave",
+      "nivel": "iniciante",
+      "duracao_seg": 90,
+      "repeticoes": "3 a 5 séries",
+      "objetivo": "A mesma ideia da vibração de lábios, para quem tem mais facilidade com a língua.",
+      "passo_a_passo": [
+        "Encoste a ponta da língua atrás dos dentes de cima.",
+        "Sopre para a língua vibrar como um «r» rolado: trrr.",
+        "Segure numa nota confortável por alguns segundos.",
+        "Faça pequenas sirenes, subindo e descendo devagar."
+      ],
+      "padrao_melodico": "Nota longa confortável; depois pequenas sirenes",
+      "erros_comuns": [
+        "Prender a língua com força.",
+        "Cantar alto para a vibração aparecer."
+      ],
+      "dicas": [
+        "Se não sair, troque pela vibração de lábios: as duas aquecem do mesmo jeito."
+      ],
+      "pare_se": [
+        "Sentir dor ou cansaço na garganta.",
+        "A voz ficar rouca."
+      ],
+      "variacoes": [
+        "vibracao-labios"
+      ],
+      "guia_melodia": "longNote",
+      "videos": [
+        {
+          "youtube_id": "ccYEjUPNQ7w",
+          "titulo": "Aquecimento Vocal Rápido - Apenas Exercícios (Direto ao ponto)",
+          "canal": "Cantar Bem",
+          "idioma": "pt",
+          "inicio_seg": 11,
+          "fim_seg": 104,
+          "verificado": true,
+          "verificado_em": "2026-11-27",
+          "nota_curadoria": "O professor deixa escolher entre vibração de lábios ou de língua, na região média."
+        }
+      ],
+      "tags": [
+        "sovt",
+        "aquecimento"
+      ]
+    },
+    {
+      "id": "canudo",
+      "nome": "Canudo",
+      "categoria": "aquecimento_suave",
+      "nivel": "iniciante",
+      "duracao_seg": 90,
+      "repeticoes": "3 séries",
+      "objetivo": "Fazer a voz vibrar com bem pouco esforço, usando a resistência do canudo.",
+      "passo_a_passo": [
+        "Segure um canudo entre os lábios, sem deixar o ar escapar pelos lados.",
+        "Faça um som contínuo pelo canudo, numa nota confortável.",
+        "Faça sirenes, do grave ao agudo e de volta.",
+        "Cante uma melodia simples pelo canudo."
+      ],
+      "padrao_melodico": "Sirenes e melodia simples",
+      "erros_comuns": [
+        "Deixar o ar sair pelo nariz ou pelos cantos da boca.",
+        "Soprar forte demais."
+      ],
+      "dicas": [
+        "Variação: o canudo num copo com 2 a 3 cm de água, fazendo bolhas suaves, sem fervura."
+      ],
+      "pare_se": [
+        "Sentir tontura.",
+        "Sentir dor ou aperto na garganta."
+      ],
+      "variacoes": [
+        "vibracao-labios",
+        "humming"
+      ],
+      "guia_melodia": "siren",
+      "videos": [
+        {
+          "youtube_id": "Gbj69omNW2U",
+          "titulo": "Voz grossa? Voz Forte? Voz Potente? 3 Exercícios vocais com canudo",
+          "canal": "Michelle Uguetto - Voz | Oratória | Comunicação",
+          "idioma": "pt",
+          "inicio_seg": 62,
+          "fim_seg": 142,
+          "verificado": true,
+          "verificado_em": "2026-11-27",
+          "nota_curadoria": "Três exercícios de um minuto com canudo de calibre maior: som contínuo, pulsos e escala."
+        }
+      ],
+      "tags": [
+        "sovt",
+        "aquecimento"
+      ]
+    },
+    {
+      "id": "humming",
+      "nome": "Humming (boca fechada)",
+      "categoria": "aquecimento_suave",
+      "nivel": "iniciante",
+      "duracao_seg": 60,
+      "repeticoes": "3 a 5 séries",
+      "objetivo": "Levar a vibração para a frente do rosto, com a voz leve.",
+      "passo_a_passo": [
+        "Feche os lábios de leve e deixe os dentes separados.",
+        "Faça «mmm» numa nota confortável.",
+        "Sinta a vibração nos lábios e no nariz.",
+        "Cante uma frase curta de 3 a 5 notas em «mmm»."
+      ],
+      "padrao_melodico": "1-2-3-2-1, subindo meio tom",
+      "erros_comuns": [
+        "Apertar os dentes.",
+        "Fazer o som no fundo da garganta, sem vibrar à frente."
+      ],
+      "dicas": [
+        "Se não sentir vibração, faça o som de quem concorda: «hum-hum»."
+      ],
+      "pare_se": [
+        "Sentir dor ou ardor.",
+        "A voz ficar rouca."
+      ],
+      "variacoes": [
+        "mmm-vogais",
+        "ng-ressonancia"
+      ],
+      "guia_melodia": "humming",
+      "videos": [
+        {
+          "youtube_id": "c9HYz9IGlsM",
+          "titulo": "O Que é o Humming ? AULA DE CANTO",
+          "canal": "Studio Vocal Marcio Markkx",
+          "idioma": "pt",
+          "inicio_seg": 30,
+          "fim_seg": 120,
+          "verificado": true,
+          "verificado_em": "2026-11-27",
+          "nota_curadoria": "Explica o «hum-hum» de quem concorda e faz o humming do grave ao agudo, sem apertar."
+        }
+      ],
+      "tags": [
+        "sovt",
+        "ressonancia"
+      ]
+    },
+    {
+      "id": "zumbido-z-v",
+      "nome": "Zumbido em «zzz» e «vvv»",
+      "categoria": "aquecimento_suave",
+      "nivel": "iniciante",
+      "duracao_seg": 90,
+      "repeticoes": "3 séries",
+      "objetivo": "Aquecer com uma consoante que vibra, controlando o ar.",
+      "passo_a_passo": [
+        "Puxe o ar sem levantar os ombros.",
+        "Faça um «zzz» contínuo numa nota confortável, volume baixo.",
+        "Suba e desça devagar sem o zumbido falhar.",
+        "Troque por «vvv» na série seguinte."
+      ],
+      "padrao_melodico": "Nota longa; depois sirenes curtas",
+      "erros_comuns": [
+        "Empurrar ar demais.",
+        "Ir até esvaziar o pulmão e apertar a garganta no final."
+      ],
+      "dicas": [
+        "Pare a frase antes de faltar ar: não é para ir até o limite."
+      ],
+      "pare_se": [
+        "Sentir aperto ou dor na garganta.",
+        "Ficar tonto."
+      ],
+      "variacoes": [
+        "vibracao-labios"
+      ],
+      "guia_melodia": "longNote",
+      "videos": [
+        {
+          "youtube_id": "ccYEjUPNQ7w",
+          "titulo": "Aquecimento Vocal Rápido - Apenas Exercícios (Direto ao ponto)",
+          "canal": "Cantar Bem",
+          "idioma": "pt",
+          "inicio_seg": 111,
+          "fim_seg": 320,
+          "verificado": true,
+          "verificado_em": "2026-11-27",
+          "nota_curadoria": "Exercício do «z» numa nota confortável, sem empurrar ar, repetido em séries de um minuto."
+        }
+      ],
+      "tags": [
+        "sovt",
+        "aquecimento"
+      ]
+    },
+    {
+      "id": "ng-ressonancia",
+      "nome": "«Ng» para vogal",
+      "categoria": "ressonancia",
+      "nivel": "intermediario",
+      "duracao_seg": 60,
+      "repeticoes": "5 a 8 vezes",
+      "objetivo": "Encontrar a ressonância na frente e levar essa sensação para a vogal aberta.",
+      "passo_a_passo": [
+        "Faça «ng», como no fim da palavra inglesa «sing», com a língua encostada no céu da boca.",
+        "Segure o «ng» numa nota confortável.",
+        "Abra para «á» sem mudar o lugar da vibração: «ng-á».",
+        "Repita subindo meio tom."
+      ],
+      "padrao_melodico": "Nota longa «ng» abrindo para «á»; depois 1-5-1 deslizando",
+      "erros_comuns": [
+        "Abrir a vogal e o som ir para trás.",
+        "Fazer anasalado demais na vogal."
+      ],
+      "dicas": [
+        "Pense que o «á» sai pelo mesmo caminho do «ng»."
+      ],
+      "pare_se": [
+        "Sentir dor ou aperto.",
+        "A voz ficar rouca."
+      ],
+      "variacoes": [
+        "humming",
+        "mmm-vogais"
+      ],
+      "guia_melodia": "siren",
+      "videos": [],
+      "tags": [
+        "ressonancia"
+      ]
+    },
+    {
+      "id": "mmm-vogais",
+      "nome": "«Mmm» para as vogais",
+      "categoria": "ressonancia",
+      "nivel": "iniciante",
+      "duracao_seg": 90,
+      "repeticoes": "3 séries",
+      "objetivo": "Manter a vibração na frente quando a boca abre para as vogais.",
+      "passo_a_passo": [
+        "Comece com «mmm» numa nota confortável.",
+        "Sem parar o som, abra para «mi, mé, má, mó, mu».",
+        "Mantenha a mesma sensação de vibração dos lábios e do nariz.",
+        "Repita meio tom acima."
+      ],
+      "padrao_melodico": "Nota repetida para cada sílaba, subindo meio tom",
+      "erros_comuns": [
+        "Perder a vibração quando a boca abre.",
+        "Exagerar o volume nas vogais abertas."
+      ],
+      "dicas": [
+        "Boa preparação para cantar no culto ou no ensaio: deixa a dicção clara."
+      ],
+      "pare_se": [
+        "Sentir dor ou cansaço.",
+        "A voz ficar rouca."
+      ],
+      "variacoes": [
+        "humming"
+      ],
+      "guia_melodia": "humming",
+      "videos": [],
+      "tags": [
+        "ressonancia",
+        "diccao"
+      ]
+    },
+    {
+      "id": "sirene-u",
+      "nome": "Sirene em «u»",
+      "categoria": "extensao",
+      "nivel": "iniciante",
+      "duracao_seg": 90,
+      "repeticoes": "4 a 6 sirenes",
+      "objetivo": "Passar por toda a extensão sem degraus, aquecendo as passagens.",
+      "passo_a_passo": [
+        "Faça um «u» suave numa nota grave confortável.",
+        "Deslize devagar até o agudo, sem trancos.",
+        "Volte deslizando até o grave.",
+        "Respire e repita, indo um pouco mais longe só se estiver fácil."
+      ],
+      "padrao_melodico": "Glissando contínuo do grave ao agudo e de volta",
+      "erros_comuns": [
+        "Ir rápido demais e pular as passagens.",
+        "Forçar o agudo com volume."
+      ],
+      "dicas": [
+        "Cada voz tem o seu grave e o seu agudo: não precisa acompanhar a voz do professor."
+      ],
+      "pare_se": [
+        "Sentir dor ou aperto no agudo.",
+        "A voz falhar repetidamente: volte para uma região mais fácil."
+      ],
+      "variacoes": [
+        "glissando-oitava",
+        "vibracao-labios"
+      ],
+      "guia_melodia": "wideSiren",
+      "videos": [
+        {
+          "youtube_id": "ccYEjUPNQ7w",
+          "titulo": "Aquecimento Vocal Rápido - Apenas Exercícios (Direto ao ponto)",
+          "canal": "Cantar Bem",
+          "idioma": "pt",
+          "inicio_seg": 487,
+          "fim_seg": 580,
+          "verificado": true,
+          "verificado_em": "2026-11-27",
+          "nota_curadoria": "Sirene em «u», bem devagar, do extremo grave ao extremo agudo e de volta."
+        }
+      ],
+      "tags": [
+        "extensao",
+        "passagem"
+      ]
+    },
+    {
+      "id": "glissando-oitava",
+      "nome": "Glissando de oitava (1-8-1)",
+      "categoria": "extensao",
+      "nivel": "intermediario",
+      "duracao_seg": 90,
+      "repeticoes": "1 subida de 7 a 8 meios tons",
+      "objetivo": "Ligar a nota de baixo à oitava de cima com leveza.",
+      "passo_a_passo": [
+        "Cante a nota de baixo em «u» ou «i».",
+        "Deslize uma oitava acima e volte.",
+        "Repita meio tom acima a cada vez.",
+        "Pare e volte ao começo se o agudo ficar difícil."
+      ],
+      "padrao_melodico": "1-8-1, subindo meio tom",
+      "erros_comuns": [
+        "Empurrar a nota de cima.",
+        "Levantar o queixo para chegar no agudo."
+      ],
+      "dicas": [
+        "Uma versão com as bochechas cheias de ar (som de «bu») tira pressão da garganta."
+      ],
+      "pare_se": [
+        "Sentir dor ou aperto.",
+        "Ficar tonto: pare e respire."
+      ],
+      "variacoes": [
+        "sirene-u"
+      ],
+      "guia_melodia": "wideSiren",
+      "videos": [
+        {
+          "youtube_id": "ccYEjUPNQ7w",
+          "titulo": "Aquecimento Vocal Rápido - Apenas Exercícios (Direto ao ponto)",
+          "canal": "Cantar Bem",
+          "idioma": "pt",
+          "inicio_seg": 709,
+          "fim_seg": 819,
+          "verificado": true,
+          "verificado_em": "2026-11-27",
+          "nota_curadoria": "Versão com bochechas cheias: saltos de oitava subindo meio tom (confirmado pelo piano)."
+        }
+      ],
+      "tags": [
+        "extensao",
+        "oitava"
+      ]
+    },
+    {
+      "id": "escala-5-notas",
+      "nome": "Escala de 5 notas",
+      "categoria": "agilidade",
+      "nivel": "iniciante",
+      "duracao_seg": 90,
+      "repeticoes": "1 subida e 1 descida",
+      "objetivo": "Afinar e ganhar agilidade numa escala curta.",
+      "passo_a_passo": [
+        "Ouça o acorde e a primeira nota.",
+        "Cante 1-2-3-4-5-4-3-2-1 em «ma» ou «mi».",
+        "Repita meio tom acima a cada vez.",
+        "Depois desça de volta até a primeira nota."
+      ],
+      "padrao_melodico": "1-2-3-4-5-4-3-2-1, subindo meio tom",
+      "erros_comuns": [
+        "Acelerar e perder a afinação.",
+        "Subir o volume junto com as notas."
+      ],
+      "dicas": [
+        "Faça primeiro com vibração de lábios; depois com as vogais «a, é, i, ó, u».",
+        "Homens na nota tocada; mulheres podem cantar uma oitava acima."
+      ],
+      "pare_se": [
+        "Sentir dor ou aperto nas notas de cima.",
+        "A voz ficar rouca."
+      ],
+      "variacoes": [
+        "arpejo-1358",
+        "staccato-ha"
+      ],
+      "guia_melodia": "fiveNoteScale",
+      "videos": [
+        {
+          "youtube_id": "ccYEjUPNQ7w",
+          "titulo": "Aquecimento Vocal Rápido - Apenas Exercícios (Direto ao ponto)",
+          "canal": "Cantar Bem",
+          "idioma": "pt",
+          "inicio_seg": 580,
+          "fim_seg": 711,
+          "verificado": true,
+          "verificado_em": "2026-11-27",
+          "nota_curadoria": "Vocalize com vibração na escala 1-2-3-4-5-4-3-2-1, subindo meio tom (confirmado pelo piano)."
+        },
+        {
+          "youtube_id": "CHjsg8ZJ9C0",
+          "titulo": "Treino Vocal Diário - Exercícios para ter uma voz bonita (10 minutos)",
+          "canal": "Cantar Bem",
+          "idioma": "pt",
+          "inicio_seg": 164,
+          "fim_seg": 341,
+          "verificado": true,
+          "verificado_em": "2026-11-27",
+          "nota_curadoria": "A mesma escala, mais rápida, trocando as vogais para treinar agilidade."
+        }
+      ],
+      "tags": [
+        "agilidade",
+        "afinacao"
+      ]
+    },
+    {
+      "id": "arpejo-1358",
+      "nome": "Arpejo 1-3-5-8",
+      "categoria": "agilidade",
+      "nivel": "intermediario",
+      "duracao_seg": 90,
+      "repeticoes": "1 subida e 1 descida",
+      "objetivo": "Treinar saltos afinados dentro do acorde.",
+      "passo_a_passo": [
+        "Ouça o acorde.",
+        "Cante 1-3-5-8-5-3-1 em «iá» ou «nô».",
+        "Repita meio tom acima.",
+        "Desça de volta quando chegar no limite confortável."
+      ],
+      "padrao_melodico": "1-3-5-8-5-3-1, subindo meio tom",
+      "erros_comuns": [
+        "Gritar a nota de cima.",
+        "Escorregar entre as notas em vez de saltar."
+      ],
+      "dicas": [
+        "Pense na nota de cima mais leve, e não mais forte."
+      ],
+      "pare_se": [
+        "Sentir dor ou aperto.",
+        "A voz falhar na nota de cima repetidamente."
+      ],
+      "variacoes": [
+        "escala-5-notas"
+      ],
+      "guia_melodia": "majorArpeggio",
+      "videos": [],
+      "tags": [
+        "agilidade",
+        "afinacao"
+      ]
+    },
+    {
+      "id": "staccato-ha",
+      "nome": "Staccato em «ha»",
+      "categoria": "agilidade",
+      "nivel": "intermediario",
+      "duracao_seg": 60,
+      "repeticoes": "3 séries",
+      "objetivo": "Ataques limpos e curtos, com apoio leve da barriga.",
+      "passo_a_passo": [
+        "Ponha a mão na barriga.",
+        "Cante «ha-ha-ha» curtinhos em 1-3-5-3-1.",
+        "Sinta a barriga dar um pulinho em cada nota.",
+        "Repita meio tom acima."
+      ],
+      "padrao_melodico": "1-3-5-3-1 em notas curtas, subindo meio tom",
+      "erros_comuns": [
+        "Fazer «golpe de glote» com força.",
+        "Soltar ar demais entre as notas."
+      ],
+      "dicas": [
+        "Comece com um «s» em staccato, sem nota, para sentir o movimento."
+      ],
+      "pare_se": [
+        "Sentir dor ou ardor.",
+        "A voz ficar rouca."
+      ],
+      "variacoes": [
+        "sopro-sss",
+        "escala-5-notas"
+      ],
+      "guia_melodia": "staccato",
+      "videos": [
+        {
+          "youtube_id": "ik5E2_Rrltc",
+          "titulo": "Exercícios de Respiração para o Canto NA PRÁTICA (diafragma e intercostal)",
+          "canal": "Cantar Bem",
+          "idioma": "pt",
+          "inicio_seg": 688,
+          "fim_seg": 780,
+          "verificado": true,
+          "verificado_em": "2026-11-27",
+          "nota_curadoria": "Ataques curtos de «s» seguidos do ar saindo: a base de apoio do staccato."
+        }
+      ],
+      "tags": [
+        "agilidade",
+        "apoio"
+      ]
+    },
+    {
+      "id": "trava-linguas",
+      "nome": "Trava-línguas",
+      "categoria": "articulacao",
+      "nivel": "iniciante",
+      "duracao_seg": 60,
+      "repeticoes": "3 vezes cada frase",
+      "objetivo": "Deixar a dicção clara para a letra chegar a quem ouve.",
+      "passo_a_passo": [
+        "Escolha uma frase: «O rato roeu a roupa do rei de Roma».",
+        "Fale devagar, exagerando o movimento dos lábios e da língua.",
+        "Aumente a velocidade sem perder nenhuma sílaba.",
+        "Cante a frase numa nota só, depois numa escala."
+      ],
+      "padrao_melodico": "Uma nota; depois 1-2-3-4-5",
+      "erros_comuns": [
+        "Acelerar antes de falar limpo.",
+        "Travar o maxilar."
+      ],
+      "dicas": [
+        "Outras: «Três pratos de trigo para três tigres tristes», «O sapo não lava o pé»."
+      ],
+      "pare_se": [
+        "Sentir dor no maxilar.",
+        "A voz cansar."
+      ],
+      "variacoes": [
+        "solta-maxilar"
+      ],
+      "guia_melodia": null,
+      "videos": [
+        {
+          "youtube_id": "3UUc7YXKE8w",
+          "titulo": "AULA DE CANTO - DICÇÃO E ARTICULAÇÃO - Exercicio 4 - SOLTAR A VOZ",
+          "canal": "Gláucia Quites",
+          "idioma": "pt",
+          "inicio_seg": 205,
+          "fim_seg": 330,
+          "verificado": true,
+          "verificado_em": "2026-11-27",
+          "nota_curadoria": "Lê um texto com um lápis entre os dentes, depois sem ele, e compara a articulação."
+        },
+        {
+          "youtube_id": "ig-_N4bYRDg",
+          "titulo": "Fonoaudiologia #3 - Exercícios Diários",
+          "canal": "Locutores",
+          "idioma": "pt",
+          "inicio_seg": 165,
+          "fim_seg": 270,
+          "verificado": true,
+          "verificado_em": "2026-11-27",
+          "nota_curadoria": "Fonoaudióloga mostra a articulação travada com um apoio lateral entre os dentes e cita os trava-línguas."
+        }
+      ],
+      "tags": [
+        "diccao",
+        "articulacao"
+      ]
+    },
+    {
+      "id": "solta-maxilar",
+      "nome": "Soltar o maxilar",
+      "categoria": "articulacao",
+      "nivel": "iniciante",
+      "duracao_seg": 60,
+      "repeticoes": "1 a 2 minutos",
+      "objetivo": "Tirar a tensão do maxilar e da língua antes de cantar.",
+      "passo_a_passo": [
+        "Massageie devagar os músculos ao lado do rosto, na altura dos dentes de trás.",
+        "Mastigue de boca aberta, exagerando, umas 10 vezes.",
+        "Estique a língua para fora 10 vezes.",
+        "Fale «iá-iá-iá» deixando o maxilar cair solto."
+      ],
+      "padrao_melodico": null,
+      "erros_comuns": [
+        "Fazer o movimento rápido e duro.",
+        "Prender a respiração."
+      ],
+      "dicas": [
+        "Girar a língua devagar na frente dos dentes também solta a musculatura."
+      ],
+      "pare_se": [
+        "Sentir dor no maxilar ou estalos com dor."
+      ],
+      "variacoes": [
+        "trava-linguas"
+      ],
+      "guia_melodia": null,
+      "videos": [
+        {
+          "youtube_id": "7roOxqSmBs8",
+          "titulo": "Como aquecer a voz para cantar - RÁPIDO [2 MIN]",
+          "canal": "Claudio Olliver Vocal Coach",
+          "idioma": "pt",
+          "inicio_seg": 124,
+          "fim_seg": 146,
+          "verificado": true,
+          "verificado_em": "2026-11-27",
+          "nota_curadoria": "Mastigar exageradamente e esticar a língua, 10 vezes cada."
+        },
+        {
+          "youtube_id": "F_OV9Kj53SE",
+          "titulo": "AULA DE CANTO- MELHORAR A ARTICULAÇÃO E DICÇÃO - EXERCÍCIO 1",
+          "canal": "Gláucia Quites",
+          "idioma": "pt",
+          "inicio_seg": 195,
+          "fim_seg": 540,
+          "verificado": true,
+          "verificado_em": "2026-11-27",
+          "nota_curadoria": "Seis exercícios sem som: bico e sorriso, careta, língua para fora, girar a língua e vibrações."
+        }
+      ],
+      "tags": [
+        "articulacao",
+        "relaxamento"
+      ]
+    },
+    {
+      "id": "desaquecimento-descendente",
+      "nome": "Desaquecimento descendente",
+      "categoria": "desaquecimento",
+      "nivel": "iniciante",
+      "duracao_seg": 120,
+      "repeticoes": "5 a 6 deslizes",
+      "objetivo": "Depois de cantar, trazer a voz de volta para a região da fala.",
+      "passo_a_passo": [
+        "Faça um «u» ou vibração de lábios numa nota média.",
+        "Deslize devagar para baixo, como um suspiro.",
+        "Repita, começando cada vez um pouco mais grave.",
+        "Termine contando de 1 a 10 na sua voz de conversa."
+      ],
+      "padrao_melodico": "Deslizes descendentes até a voz de fala",
+      "erros_comuns": [
+        "Pular o desaquecimento depois de cantar muito.",
+        "Forçar o grave."
+      ],
+      "dicas": [
+        "Um bocejo no final ajuda a relaxar."
+      ],
+      "pare_se": [
+        "Sentir dor ou rouquidão.",
+        "Rouquidão que não passa em algumas semanas: procure um otorrino ou um fonoaudiólogo."
+      ],
+      "variacoes": [
+        "bocejo-suspiro"
+      ],
+      "guia_melodia": "coolDown",
+      "videos": [
+        {
+          "youtube_id": "CHjsg8ZJ9C0",
+          "titulo": "Treino Vocal Diário - Exercícios para ter uma voz bonita (10 minutos)",
+          "canal": "Cantar Bem",
+          "idioma": "pt",
+          "inicio_seg": 541,
+          "fim_seg": 589,
+          "verificado": true,
+          "verificado_em": "2026-11-27",
+          "nota_curadoria": "Deslizes descendentes do agudo ao grave para fechar o treino (confirmado pelo piano)."
+        }
+      ],
+      "tags": [
+        "desaquecimento"
+      ]
+    }
+  ],
+  "rotinas": [
+    {
+      "id": "aquecimento-rapido",
+      "nome": "Aquecimento rápido",
+      "icone": "rapido",
+      "duracao_total_seg": 300,
+      "passos": [
+        {
+          "exercicio_id": "respiracao-diafragmatica",
+          "duracao_seg": 60
+        },
+        {
+          "exercicio_id": "humming",
+          "duracao_seg": 60
+        },
+        {
+          "exercicio_id": "vibracao-labios",
+          "duracao_seg": 90
+        },
+        {
+          "exercicio_id": "sirene-u",
+          "duracao_seg": 90
+        }
+      ]
+    },
+    {
+      "id": "aquecimento-completo",
+      "nome": "Aquecimento completo",
+      "icone": "completo",
+      "duracao_total_seg": 720,
+      "passos": [
+        {
+          "exercicio_id": "respiracao-diafragmatica",
+          "duracao_seg": 60
+        },
+        {
+          "exercicio_id": "sopro-sss",
+          "duracao_seg": 60
+        },
+        {
+          "exercicio_id": "vibracao-labios",
+          "duracao_seg": 90
+        },
+        {
+          "exercicio_id": "canudo",
+          "duracao_seg": 90
+        },
+        {
+          "exercicio_id": "humming",
+          "duracao_seg": 60
+        },
+        {
+          "exercicio_id": "ng-ressonancia",
+          "duracao_seg": 60
+        },
+        {
+          "exercicio_id": "sirene-u",
+          "duracao_seg": 60
+        },
+        {
+          "exercicio_id": "escala-5-notas",
+          "duracao_seg": 90
+        },
+        {
+          "exercicio_id": "arpejo-1358",
+          "duracao_seg": 90
+        },
+        {
+          "exercicio_id": "trava-linguas",
+          "duracao_seg": 60
+        }
+      ]
+    },
+    {
+      "id": "desaquecimento",
+      "nome": "Desaquecimento",
+      "icone": "desaquecimento",
+      "duracao_total_seg": 240,
+      "passos": [
+        {
+          "exercicio_id": "bocejo-suspiro",
+          "duracao_seg": 60
+        },
+        {
+          "exercicio_id": "vibracao-labios",
+          "duracao_seg": 60
+        },
+        {
+          "exercicio_id": "desaquecimento-descendente",
+          "duracao_seg": 120
+        }
+      ]
+    },
+    {
+      "id": "antes-do-ensaio",
+      "nome": "Antes do ensaio ou culto",
+      "icone": "ensaio",
+      "duracao_total_seg": 480,
+      "passos": [
+        {
+          "exercicio_id": "respiracao-diafragmatica",
+          "duracao_seg": 60
+        },
+        {
+          "exercicio_id": "humming",
+          "duracao_seg": 60
+        },
+        {
+          "exercicio_id": "mmm-vogais",
+          "duracao_seg": 90
+        },
+        {
+          "exercicio_id": "sirene-u",
+          "duracao_seg": 90
+        },
+        {
+          "exercicio_id": "escala-5-notas",
+          "duracao_seg": 90
+        },
+        {
+          "exercicio_id": "trava-linguas",
+          "duracao_seg": 90
+        }
+      ]
+    }
+  ]
+}
