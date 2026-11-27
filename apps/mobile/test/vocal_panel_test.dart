@@ -290,7 +290,7 @@ void main() {
       await tester.pumpAndSettle();
       final go = find.byKey(const Key('vocalGoToVideo_0'));
       expect(go, findsOneWidget);
-      expect(find.text('▶ Ir para o vídeo · 9:40'), findsOneWidget);
+      expect(find.text('Ir para o vídeo · 9:40'), findsOneWidget);
       await tester.tap(go);
       await tester.pumpAndSettle();
       expect(opened?.youtubeId, 'ccYEjUPNQ7w');

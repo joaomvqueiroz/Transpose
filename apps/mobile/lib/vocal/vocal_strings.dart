@@ -32,7 +32,8 @@ abstract final class VocalStrings {
   static const linkCopied = 'Link copiado.';
   static const referenceVideos = 'Vídeos de referência';
   static const noInternetHint = 'O vídeo precisa de internet.';
-  static String goToVideo(String time) => '▶ Ir para o vídeo · $time';
+  // The ▶ is an icon on the button (as text, Android drew an orange emoji).
+  static String goToVideo(String time) => 'Ir para o vídeo · $time';
   static String goToVideoSemantics(String spoken) =>
       'Abrir o vídeo de demonstração no player do Transpono em $spoken';
   static String startsAt(String time) => 'O exercício começa em $time';

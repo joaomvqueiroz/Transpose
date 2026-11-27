@@ -553,33 +553,62 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
       });
       unawaited(_player.playWatch(watch).catchError((Object _) {}));
     }
-    // Wait for that video to be ready (at most 20 s).
-    for (var i = 0; ; i++) {
-      await Future<void>.delayed(const Duration(milliseconds: 500));
+    final start = Duration(seconds: video.startSec);
+    final end = video.endSec;
+    // YouTube often plays an ad first: no loop is possible then, and markers
+    // set during it are lost when it ends (seen on the A16 after a 2-ad
+    // break). So: wait for the video itself (up to 90 s), mark, check the
+    // loop really is on, and try again if an ad got in the way.
+    for (var attempt = 0; attempt < 3; attempt++) {
+      if (!await _waitForVocalVideo(video)) return;
+      try {
+        await _player.seek(start);
+        if (end == null) return;
+        if (_player.loopEnabled) await _player.toggleLoop();
+        await _player.markA();
+        await _player.seek(Duration(seconds: end));
+        await _player.markB();
+        await _player.seek(start);
+        if (!_player.loopEnabled) await _player.toggleLoop();
+      } on Object {
+        // An ad started in between: wait for it and mark again.
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 600));
       if (!mounted) return;
+      if (_player.loopEnabled &&
+          _player.markerA != null &&
+          _player.markerB != null &&
+          !_player.adPlaying) {
+        return;
+      }
+    }
+  }
+
+  /// The chosen reference video is on screen and playable (no ad), within
+  /// 90 s; false if not (another video, or it never got ready).
+  Future<bool> _waitForVocalVideo(VocalVideo video) async {
+    for (var i = 0; i < 180; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+      if (!mounted) return false;
       final session = _player.youtube;
+      if (session != null &&
+          session.media.videoId.isNotEmpty &&
+          session.media.videoId != video.youtubeId &&
+          i > 20) {
+        return false; // The user went on to another video.
+      }
       if (_player.loaded &&
           session != null &&
           session.media.videoId == video.youtubeId &&
-          _player.duration > Duration.zero) {
-        break;
+          !_player.adPlaying &&
+          _player.canLoop &&
+          _player.duration > Duration(seconds: video.startSec)) {
+        // A moment more: an ad can start right after the page settles.
+        await Future<void>.delayed(const Duration(seconds: 1));
+        if (mounted && !_player.adPlaying) return true;
       }
-      if (i >= 40) return;
     }
-    try {
-      final start = Duration(seconds: video.startSec);
-      await _player.seek(start);
-      final end = video.endSec;
-      if (end == null || !_player.canLoop) return;
-      if (_player.loopEnabled) await _player.toggleLoop();
-      await _player.markA();
-      await _player.seek(Duration(seconds: end));
-      await _player.markB();
-      await _player.seek(start);
-      if (!_player.loopEnabled) await _player.toggleLoop();
-    } on Object {
-      // The video still plays from its second; only the loop is missing.
-    }
+    return false;
   }
 
   /// Treino → Treino vocal → Acompanhamento vocal: YouTube's results for
@@ -5666,9 +5695,13 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
                                   label: const Text(VocalStrings.openPanel),
                                 ),
                                 const SizedBox(height: 8),
-                                Row(
+                                // One under the other: side by side,
+                                // "Acompanhamento" broke mid-word on the A16.
+                                Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
                                   children: [
-                                    Expanded(
+                                    SizedBox(
                                       child: FilledButton.tonalIcon(
                                         key: const Key('practiceVocalWarmup'),
                                         onPressed: () => setState(
@@ -5687,8 +5720,8 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
                                         ),
                                       ),
                                     ),
-                                    const SizedBox(width: 8),
-                                    Expanded(
+                                    const SizedBox(height: 8),
+                                    SizedBox(
                                       child: FilledButton.tonalIcon(
                                         key: const Key(
                                           'practiceVocalAccompaniment',

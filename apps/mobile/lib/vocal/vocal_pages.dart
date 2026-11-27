@@ -38,9 +38,11 @@ const _routineIcons = <String, String>{
   'ensaio': '⛪',
 };
 
+/// 60 → "1 min", 90 → "1 min 30 s", 45 → "45 s" (90 s showed as "2 min").
 String _minutesLabel(int seconds) {
-  final m = (seconds / 60).round();
-  return m < 1 ? '${seconds}s' : VocalStrings.minutes(m);
+  final m = seconds ~/ 60, s = seconds % 60;
+  if (m == 0) return '$s s';
+  return s == 0 ? VocalStrings.minutes(m) : '${VocalStrings.minutes(m)} $s s';
 }
 
 /// Opens the panel; a returned video is to be opened in the player.
@@ -136,220 +138,225 @@ class _VocalExercisesPageState extends State<VocalExercisesPage> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text(VocalStrings.title)),
-    body: FutureBuilder<VocalCatalog>(
-      future: _catalog,
-      builder: (context, snapshot) {
-        if (snapshot.hasError) {
-          return Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text(VocalStrings.loadError),
-                TextButton(
-                  onPressed: () => setState(
-                    () => _catalog = loadVocalCatalog(bundle: widget.bundle),
-                  ),
-                  child: const Text('Tentar novamente'),
-                ),
-              ],
-            ),
-          );
-        }
-        final c = snapshot.data;
-        if (c == null) return const Center(child: CircularProgressIndicator());
-        final shown = c.exercises.where(_matches).toList();
-        return ListView(
-          key: const Key('vocalPanelList'),
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-          children: [
-            const _Disclaimer(),
-            const SizedBox(height: 12),
-            ListenableBuilder(
-              listenable: _history,
-              builder: (context, _) => Row(
+    // Not under Android's navigation bar (seen on the A16).
+    body: SafeArea(
+      top: false,
+      child: FutureBuilder<VocalCatalog>(
+        future: _catalog,
+        builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            return Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Expanded(
-                    child: _Stat(
-                      key: const Key('vocalStreak'),
-                      label: VocalStrings.streak,
-                      value: '${_history.streak()}',
+                  const Text(VocalStrings.loadError),
+                  TextButton(
+                    onPressed: () => setState(
+                      () => _catalog = loadVocalCatalog(bundle: widget.bundle),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _Stat(
-                      key: const Key('vocalWeekMinutes'),
-                      label: VocalStrings.weekMinutes,
-                      value: '${_history.weekMinutes()}',
-                    ),
+                    child: const Text('Tentar novamente'),
                   ),
                 ],
               ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              VocalStrings.routines,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 8),
-            GridView(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              // A fixed height that fits two lines of name at any width
-              // (a ratio overflowed on narrow phones).
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                mainAxisSpacing: 8,
-                crossAxisSpacing: 8,
-                mainAxisExtent:
-                    MediaQuery.textScalerOf(context).scale(14) * 6 + 40,
+            );
+          }
+          final c = snapshot.data;
+          if (c == null) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          final shown = c.exercises.where(_matches).toList();
+          return ListView(
+            key: const Key('vocalPanelList'),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+            children: [
+              const _Disclaimer(),
+              const SizedBox(height: 12),
+              ListenableBuilder(
+                listenable: _history,
+                builder: (context, _) => Row(
+                  children: [
+                    Expanded(
+                      child: _Stat(
+                        key: const Key('vocalStreak'),
+                        label: VocalStrings.streak,
+                        value: '${_history.streak()}',
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _Stat(
+                        key: const Key('vocalWeekMinutes'),
+                        label: VocalStrings.weekMinutes,
+                        value: '${_history.weekMinutes()}',
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              children: [
-                for (final r in c.routines)
-                  Card(
-                    key: Key('vocalRoutine_${r.id}'),
-                    clipBehavior: Clip.antiAlias,
-                    child: InkWell(
-                      onTap: () => _openRoutine(c, r),
-                      child: Padding(
-                        padding: const EdgeInsets.all(12),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              _routineIcons[r.icon] ?? '🎵',
-                              style: const TextStyle(fontSize: 22),
-                            ),
-                            Text(
-                              r.name,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w700,
+              const SizedBox(height: 16),
+              Text(
+                VocalStrings.routines,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 8),
+              GridView(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                // A fixed height that fits two lines of name at any width
+                // (a ratio overflowed on narrow phones).
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  mainAxisSpacing: 8,
+                  crossAxisSpacing: 8,
+                  mainAxisExtent:
+                      MediaQuery.textScalerOf(context).scale(14) * 6 + 40,
+                ),
+                children: [
+                  for (final r in c.routines)
+                    Card(
+                      key: Key('vocalRoutine_${r.id}'),
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        onTap: () => _openRoutine(c, r),
+                        child: Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                _routineIcons[r.icon] ?? '🎵',
+                                style: const TextStyle(fontSize: 22),
                               ),
-                            ),
-                            Text(_minutesLabel(r.totalSec)),
-                          ],
+                              Text(
+                                r.name,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              Text(_minutesLabel(r.totalSec)),
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Text(
-              VocalStrings.exercises,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 8),
-            TextField(
-              key: const Key('vocalSearch'),
-              decoration: const InputDecoration(
-                prefixIcon: Icon(Icons.search),
-                hintText: VocalStrings.search,
-                border: OutlineInputBorder(),
-                isDense: true,
-              ),
-              onChanged: (v) => setState(() => _query = v),
-            ),
-            const SizedBox(height: 8),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  _chip(
-                    VocalStrings.allCategories,
-                    _category == null,
-                    () => setState(() => _category = null),
-                    key: const Key('vocalCategory_all'),
-                  ),
-                  for (final cat in vocalCategories)
-                    _chip(
-                      VocalStrings.categoryNames[cat]!,
-                      _category == cat,
-                      () => setState(() => _category = cat),
-                      icon: _categoryIcons[cat],
-                      key: Key('vocalCategory_$cat'),
                     ),
                 ],
               ),
-            ),
-            Wrap(
-              spacing: 8,
-              children: [
-                DropdownButton<String?>(
-                  key: const Key('vocalLevel'),
-                  value: _level,
-                  items: [
-                    const DropdownMenuItem(
-                      value: null,
-                      child: Text(VocalStrings.allLevels),
+              const SizedBox(height: 16),
+              Text(
+                VocalStrings.exercises,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                key: const Key('vocalSearch'),
+                decoration: const InputDecoration(
+                  prefixIcon: Icon(Icons.search),
+                  hintText: VocalStrings.search,
+                  border: OutlineInputBorder(),
+                  isDense: true,
+                ),
+                onChanged: (v) => setState(() => _query = v),
+              ),
+              const SizedBox(height: 8),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    _chip(
+                      VocalStrings.allCategories,
+                      _category == null,
+                      () => setState(() => _category = null),
+                      key: const Key('vocalCategory_all'),
                     ),
-                    for (final l in vocalLevels)
-                      DropdownMenuItem(
-                        value: l,
-                        child: Text(VocalStrings.levelNames[l]!),
+                    for (final cat in vocalCategories)
+                      _chip(
+                        VocalStrings.categoryNames[cat]!,
+                        _category == cat,
+                        () => setState(() => _category = cat),
+                        icon: _categoryIcons[cat],
+                        key: Key('vocalCategory_$cat'),
                       ),
                   ],
-                  onChanged: (v) => setState(() => _level = v),
                 ),
-                DropdownButton<int?>(
-                  key: const Key('vocalDuration'),
-                  value: _maxDuration,
-                  items: const [
-                    DropdownMenuItem(
-                      value: null,
-                      child: Text(VocalStrings.anyDuration),
-                    ),
-                    DropdownMenuItem(
-                      value: 60,
-                      child: Text(VocalStrings.upTo1Min),
-                    ),
-                    DropdownMenuItem(
-                      value: 120,
-                      child: Text(VocalStrings.upTo2Min),
-                    ),
-                  ],
-                  onChanged: (v) => setState(() => _maxDuration = v),
-                ),
-              ],
-            ),
-            if (shown.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 24),
-                child: Text(VocalStrings.noResults),
               ),
-            for (final e in shown)
-              Card(
-                child: ListTile(
-                  key: Key('vocalExercise_${e.id}'),
-                  minVerticalPadding: 12,
-                  leading: CircleAvatar(
-                    backgroundColor:
-                        (_categoryColors[e.category] ?? Colors.grey).withValues(
-                          alpha: .2,
+              Wrap(
+                spacing: 8,
+                children: [
+                  DropdownButton<String?>(
+                    key: const Key('vocalLevel'),
+                    value: _level,
+                    items: [
+                      const DropdownMenuItem(
+                        value: null,
+                        child: Text(VocalStrings.allLevels),
+                      ),
+                      for (final l in vocalLevels)
+                        DropdownMenuItem(
+                          value: l,
+                          child: Text(VocalStrings.levelNames[l]!),
                         ),
-                    child: Icon(
-                      _categoryIcons[e.category],
-                      color: _categoryColors[e.category],
-                    ),
+                    ],
+                    onChanged: (v) => setState(() => _level = v),
                   ),
-                  title: Text(e.name),
-                  subtitle: Text(
-                    '${VocalStrings.categoryNames[e.category]} · '
-                    '${VocalStrings.levelNames[e.level]} · '
-                    '${_minutesLabel(e.durationSec)}',
+                  DropdownButton<int?>(
+                    key: const Key('vocalDuration'),
+                    value: _maxDuration,
+                    items: const [
+                      DropdownMenuItem(
+                        value: null,
+                        child: Text(VocalStrings.anyDuration),
+                      ),
+                      DropdownMenuItem(
+                        value: 60,
+                        child: Text(VocalStrings.upTo1Min),
+                      ),
+                      DropdownMenuItem(
+                        value: 120,
+                        child: Text(VocalStrings.upTo2Min),
+                      ),
+                    ],
+                    onChanged: (v) => setState(() => _maxDuration = v),
                   ),
-                  trailing: e.videos.isEmpty
-                      ? null
-                      : const Icon(Icons.smart_display_outlined),
-                  onTap: () => _openExercise(c, e),
-                ),
+                ],
               ),
-          ],
-        );
-      },
+              if (shown.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 24),
+                  child: Text(VocalStrings.noResults),
+                ),
+              for (final e in shown)
+                Card(
+                  child: ListTile(
+                    key: Key('vocalExercise_${e.id}'),
+                    minVerticalPadding: 12,
+                    leading: CircleAvatar(
+                      backgroundColor:
+                          (_categoryColors[e.category] ?? Colors.grey)
+                              .withValues(alpha: .2),
+                      child: Icon(
+                        _categoryIcons[e.category],
+                        color: _categoryColors[e.category],
+                      ),
+                    ),
+                    title: Text(e.name),
+                    subtitle: Text(
+                      '${VocalStrings.categoryNames[e.category]} · '
+                      '${VocalStrings.levelNames[e.level]} · '
+                      '${_minutesLabel(e.durationSec)}',
+                    ),
+                    trailing: e.videos.isEmpty
+                        ? null
+                        : const Icon(Icons.smart_display_outlined),
+                    onTap: () => _openExercise(c, e),
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
     ),
   );
 
@@ -435,11 +442,12 @@ class VocalVideoButtons extends StatelessWidget {
             button: true,
             label: VocalStrings.goToVideoSemantics(spokenVideoTime(v.startSec)),
             excludeSemantics: true,
-            child: FilledButton(
+            child: FilledButton.icon(
               key: Key('vocalGoToVideo_$i'),
               style: FilledButton.styleFrom(minimumSize: const Size(48, 52)),
               onPressed: () => Navigator.of(context).pop(v),
-              child: Text(
+              icon: const Icon(Icons.play_arrow_rounded, size: 26),
+              label: Text(
                 VocalStrings.goToVideo(formatVideoTime(v.startSec)),
                 style: const TextStyle(fontSize: 16),
               ),
@@ -572,7 +580,12 @@ class _VocalExerciseDetailPageState extends State<VocalExerciseDetailPage> {
       appBar: AppBar(title: Text(e.name)),
       body: ListView(
         key: const Key('vocalExerciseDetail'),
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          8,
+          16,
+          40 + MediaQuery.viewPaddingOf(context).bottom,
+        ),
         children: [
           Text(
             '${VocalStrings.categoryNames[e.category]} · '
@@ -759,7 +772,12 @@ class _VocalRoutinePageState extends State<VocalRoutinePage> {
         final exercise = widget.catalog.exercise(_run.step.exerciseId);
         return ListView(
           key: const Key('vocalRoutine'),
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
+          padding: EdgeInsets.fromLTRB(
+            16,
+            8,
+            16,
+            40 + MediaQuery.viewPaddingOf(context).bottom,
+          ),
           children: [
             LinearProgressIndicator(
               key: const Key('vocalRoutineProgress'),
