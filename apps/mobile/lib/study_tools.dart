@@ -100,7 +100,13 @@ class VocalWarmupTool extends StatefulWidget {
 
 class _VocalWarmupToolState extends State<VocalWarmupTool> {
   final _StudySound _sound = _StudySound();
-  VocalExercise _exercise = VocalExercise.fiveNoteScale;
+  VocalExercise _exercise = VocalExercise.longNote;
+
+  /// The next exercise of the full session (after the last: the first).
+  VocalExercise get _nextInSession {
+    final at = vocalWarmupSession.indexOf(_exercise);
+    return vocalWarmupSession[(at + 1) % vocalWarmupSession.length];
+  }
   VoiceRange _range = VoiceRange.medium;
   int _bpm = 92;
   bool _preparing = false;
@@ -161,6 +167,36 @@ class _VocalWarmupToolState extends State<VocalWarmupTool> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
+        ExpansionTile(
+          key: const Key('vocalBodySteps'),
+          tilePadding: EdgeInsets.zero,
+          title: const Text(
+            'Antes de cantar: soltar o corpo',
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+          ),
+          children: [
+            for (final (i, step) in vocalWarmupBodySteps.indexed)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('${i + 1}. ', style: const TextStyle(fontSize: 12)),
+                    Expanded(
+                      child: Text(step, style: const TextStyle(fontSize: 12)),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+        Text(
+          'Treino completo: '
+          '${vocalWarmupSession.map((e) => e.title).join(' → ')}',
+          key: const Key('vocalSessionOrder'),
+          style: const TextStyle(fontSize: 12),
+        ),
+        const SizedBox(height: 8),
         Wrap(
           spacing: 6,
           runSpacing: 6,
@@ -220,6 +256,12 @@ class _VocalWarmupToolState extends State<VocalWarmupTool> {
                 ? 'Parar aquecimento'
                 : 'Começar aquecimento',
           ),
+        ),
+        TextButton.icon(
+          key: const Key('vocalNextInSession'),
+          onPressed: () => _change(() => _exercise = _nextInSession),
+          icon: const Icon(Icons.skip_next, size: 18),
+          label: Text('Próximo do treino: ${_nextInSession.title}'),
         ),
         if (_sound.error != null)
           Padding(

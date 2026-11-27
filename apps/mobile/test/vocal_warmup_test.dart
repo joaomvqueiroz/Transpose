@@ -46,6 +46,26 @@ void main() {
     expect(wav.length, lessThan(10 * 1024 * 1024));
   });
 
+  test('o treino completo segue a ordem dos vídeos', () {
+    expect(vocalWarmupSession.first, VocalExercise.longNote);
+    expect(vocalWarmupSession.last, VocalExercise.coolDown);
+    expect(vocalWarmupSession, contains(VocalExercise.fiveNoteScale));
+    expect(VocalExercise.fiveNoteScale.pattern, [0, 2, 4, 5, 7, 5, 4, 2, 0]);
+    expect(VocalExercise.cheeks.pattern, [0, 12, 0]);
+    expect(vocalWarmupBodySteps, hasLength(6));
+  });
+
+  test('a nota segurada do vibrato dura mais do que as outras', () {
+    int frames(VocalExercise e) => ByteData.sublistView(
+      buildVocalWarmupWav(exercise: e, range: VoiceRange.medium, steps: 1),
+    ).getUint32(40, Endian.little);
+    // Same three notes, but the vibrato holds the last one 4 beats longer.
+    expect(
+      frames(VocalExercise.vibrato),
+      greaterThan(frames(VocalExercise.staccato)),
+    );
+  });
+
   test('rejeita andamentos fora do intervalo', () {
     expect(
       () => buildVocalWarmupWav(

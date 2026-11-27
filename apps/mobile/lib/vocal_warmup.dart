@@ -6,22 +6,72 @@ import 'dart:typed_data';
 /// up: a chord gives the starting note, then the pattern is sung on it).
 ///
 /// Patterns are scale degrees in semitones above the step's root.
+///
+/// The list follows the order of a full session, as in the "sem conversa"
+/// warm-up and daily-training videos (Cantar Bem, Claudio Olliver): a long
+/// easy note, sirens, the vocalize with lip trills, octave jumps with full
+/// cheeks, agility with vowels, vibrato, and a cool-down sigh at the end.
+/// The patterns were read from those videos' piano (a note tracker on their
+/// audio), the instructions from their captions.
 enum VocalExercise {
+  longNote(
+    'Nota longa',
+    'Vibração de lábios (brrr), de língua (trrr) ou um «zzz» numa nota '
+        'confortável. Volume baixo, sem empurrar o ar nem esvaziar os pulmões.',
+    [0],
+    noteBeats: 6,
+  ),
+  humming(
+    'Boca fechada',
+    'Com a boca fechada (mmm), sinta vibrar a cara. Ótimo para começar.',
+    [0, 2, 4, 2, 0],
+  ),
+  wideSiren(
+    'Sirene ampla',
+    'Em «u», deslize devagar do grave ao agudo e volte. Leve: se forçar, '
+        'pare e relaxe.',
+    [0, 12, 0],
+    glide: true,
+    glideBeats: 6,
+  ),
+  siren(
+    'Sirene curta',
+    'Deslize a voz da nota de baixo à de cima e volte, em «u» ou «ng».',
+    [0, 7, 0],
+    glide: true,
+  ),
   fiveNoteScale(
-    'Escala de 5 notas',
-    'Com vibração de lábios (brrr) ou «mi-é-á-ô-u». Suave, sem forçar.',
+    'Vocalize com vibração',
+    'Escala 1-2-3-4-5-4-3-2-1 com vibração de lábios ou de língua. Homens '
+        'na nota tocada; mulheres podem cantar uma oitava acima.',
     [0, 2, 4, 5, 7, 5, 4, 2, 0],
+  ),
+  cheeks(
+    'Bochecha cheia',
+    'Bochechas cheias de ar, soltando um pouco (som de «bu»): salte à oitava '
+        'e volte. Se ficar tonto, pare e respire.',
+    [0, 12, 0],
+    noteBeats: 1.6,
+  ),
+  agility(
+    'Agilidade com vogais',
+    'Rápido e leve, mudando a vogal a cada repetição: «a», «é», «i», «ó», '
+        '«u». Respire pelo nariz e pela boca ao mesmo tempo.',
+    [0, 2, 4, 5, 7, 5, 4, 2, 0],
+    noteBeats: .45,
+  ),
+  vibrato(
+    'Vibrato',
+    'Suba 1-3-5 e segure a última nota; no fim deixe a voz ondular. O '
+        'movimento das mãos ajuda. Sem pressão.',
+    [0, 4, 7],
+    holdBeats: 4,
+    vibratoLast: true,
   ),
   majorArpeggio(
     'Arpejo',
     'Em «iá» ou «nô»: suba e desça sem empurrar o agudo.',
     [0, 4, 7, 12, 7, 4, 0],
-  ),
-  siren(
-    'Sirene',
-    'Deslize a voz da nota de baixo à de cima e volte, em «u» ou «ng».',
-    [0, 7, 0],
-    glide: true,
   ),
   staccato('Staccato', 'Notas curtas em «há», com apoio da barriga.', [
     0,
@@ -35,10 +85,13 @@ enum VocalExercise {
     'Em «lá»: a escala inteira, a subir e a descer.',
     [0, 2, 4, 5, 7, 9, 11, 12, 11, 9, 7, 5, 4, 2, 0],
   ),
-  humming(
-    'Boca fechada',
-    'Com a boca fechada (mmm), sinta vibrar a cara. Ótimo para começar.',
-    [0, 2, 4, 2, 0],
+  coolDown(
+    'Desaquecimento',
+    'No fim do treino: um suspiro ou bocejo em «u», do agudo ao grave, bem '
+        'leve.',
+    [12, 0],
+    glide: true,
+    glideBeats: 5,
   );
 
   const VocalExercise(
@@ -47,18 +100,55 @@ enum VocalExercise {
     this.pattern, {
     this.glide = false,
     this.short = false,
+    this.noteBeats = .8,
+    this.glideBeats = 4,
+    this.holdBeats = 0,
+    this.vibratoLast = false,
   });
 
   final String title;
   final String hint;
   final List<int> pattern;
 
-  /// One continuous slide between the notes (the siren).
+  /// One continuous slide through the pattern's notes (the sirens).
   final bool glide;
 
   /// Detached notes (staccato).
   final bool short;
+
+  /// How long each note lasts, in beats.
+  final double noteBeats;
+
+  /// How long a slide lasts, in beats.
+  final double glideBeats;
+
+  /// Extra beats on the last note (held).
+  final double holdBeats;
+
+  /// The held last note wavers like a vibrato.
+  final bool vibratoLast;
 }
+
+/// Before singing (no sound to follow): loosening up, from the videos.
+const List<String> vocalWarmupBodySteps = [
+  'Rode o pescoço devagar, 3 vezes para cada lado.',
+  'Sacuda os ombros 3 vezes.',
+  'Mastigue de boca aberta, exagerando, 10 vezes.',
+  'Estique a língua para fora 10 vezes.',
+  'Gire a língua à frente dos dentes, devagar, para um lado e para o outro.',
+  'Boceje com som (o «vocal fry», a voz a estalar) e deixe a voz descer.',
+];
+
+/// The order of a full session, as in the videos.
+const List<VocalExercise> vocalWarmupSession = [
+  VocalExercise.longNote,
+  VocalExercise.wideSiren,
+  VocalExercise.fiveNoteScale,
+  VocalExercise.cheeks,
+  VocalExercise.agility,
+  VocalExercise.vibrato,
+  VocalExercise.coolDown,
+];
 
 /// Where the exercise starts, for each kind of voice (MIDI notes: 48 = C3).
 enum VoiceRange {
@@ -96,11 +186,11 @@ Uint8List buildVocalWarmupWav({
   if (bpm < 50 || bpm > 160) throw RangeError.range(bpm, 50, 160, 'bpm');
   if (steps < 1 || steps > 12) throw RangeError.range(steps, 1, 12, 'steps');
   final beat = sampleRate * 60 / bpm;
-  final note = exercise.short ? beat : beat * .8;
+  final note = exercise.short ? beat : beat * exercise.noteBeats;
   final roots = vocalWarmupRoots(range.startMidi, steps: steps);
   final patternLength = exercise.glide
-      ? beat * 4
-      : note * exercise.pattern.length;
+      ? beat * exercise.glideBeats
+      : note * exercise.pattern.length + beat * exercise.holdBeats;
   final perStep =
       beat * 2 /* chord + rest */ + patternLength + beat /* breath */;
   final frames = (perStep * roots.length).ceil();
@@ -150,19 +240,36 @@ Uint8List buildVocalWarmupWav({
     }
     final melodyStart = at + beat * 2;
     if (exercise.glide) {
-      final low = midiFrequency(root);
-      final high = midiFrequency(root + exercise.pattern[1]);
+      final points = exercise.pattern;
       final length = patternLength / sampleRate;
+      final segments = points.length - 1;
       tone(melodyStart, patternLength, (t) {
-        // Up in the first half, down in the second, smoothly.
-        final x = (t / length).clamp(0.0, 1.0);
-        final shape = .5 - .5 * math.cos(2 * math.pi * x);
-        return low * math.pow(high / low, shape).toDouble();
+        // From note to note of the pattern, easing in and out of each.
+        final x = (t / length).clamp(0.0, 1.0) * segments;
+        final i = x.floor().clamp(0, segments - 1);
+        final ease = .5 - .5 * math.cos(math.pi * (x - i));
+        final midi = points[i] + (points[i + 1] - points[i]) * ease;
+        return midiFrequency(root + midi);
       });
     } else {
+      final last = exercise.pattern.length - 1;
       for (final (n, interval) in exercise.pattern.indexed) {
         final f = midiFrequency(root + interval);
-        tone(melodyStart + n * note, note, (_) => f, detached: exercise.short);
+        final held = n == last ? note + beat * exercise.holdBeats : note;
+        final wavers = n == last && exercise.vibratoLast;
+        final heldSeconds = held / sampleRate;
+        tone(
+          melodyStart + n * note,
+          held,
+          wavers
+              ? (t) =>
+                    // Steady first, then about 5.5 waves a second.
+                    t < heldSeconds * .35
+                    ? f
+                    : f * (1 + .012 * math.sin(2 * math.pi * 5.5 * t))
+              : (_) => f,
+          detached: exercise.short,
+        );
       }
     }
   }
