@@ -432,7 +432,8 @@ void main() {
       expect(centre.dx - viewport.left, closeTo(240, 0.5));
       expect(viewport.bottom - centre.dy, closeTo(24, 0.5));
 
-      // Scrolled down: the bars slide away and the button goes with them.
+      // Scrolled down: the bars slide away and the button goes with them;
+      // the round arrow takes over while no bar is on screen.
       pageYouTubeBars.value = (
         pivot: 24,
         pivotX: 240,
@@ -451,6 +452,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('barOpenAdjustments')), findsNothing);
       expect(find.byKey(const Key('visualMainAdjustments')), findsNothing);
+      expect(
+        find.byKey(const Key('visualOpenAdjustmentsCompact')),
+        findsOneWidget,
+      );
       pageYouTubeBars.value = (
         pivot: 24,
         pivotX: 240,
@@ -468,12 +473,17 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // No video chosen yet: there is nothing to adjust, so the button
-      // only shakes and the browse page stays.
+      expect(
+        find.byKey(const Key('visualOpenAdjustmentsCompact')),
+        findsNothing,
+      );
+
+      // No video chosen yet: the adjustments open all the same, saying
+      // where the video or song will be.
       await tester.tap(button);
       await tester.pumpAndSettle();
-      expect(find.text('Página de pesquisa'), findsOneWidget);
-      expect(button, findsOneWidget);
+      expect(find.byKey(const Key('adjustmentsNoMedia')), findsOneWidget);
+      expect(find.text('Selecione um vídeo ou música'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );

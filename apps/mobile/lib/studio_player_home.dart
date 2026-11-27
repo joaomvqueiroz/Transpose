@@ -527,6 +527,45 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
     unawaited(browse.search(query).catchError((Object _) {}));
   }
 
+  /// Treino → Treino vocal → Acompanhamento vocal: YouTube's results for
+  /// warm-up videos that go straight to the exercises (no talking first).
+  void _openVocalAccompaniment() {
+    if (!mounted) return;
+    const query = vocalAccompanimentSearch;
+    final browse = _browse;
+    if (_twoPages && browse != null) {
+      if (_mainControlsExpanded) _toggleMainAdjustments();
+      if (_player.loaded && !_browsing) {
+        // The song shrinks to the mini player and keeps playing.
+        _minimize();
+      } else {
+        setState(() => _browsing = true);
+      }
+      unawaited(browse.search(query).catchError((Object _) {}));
+      return;
+    }
+    _browserOpening = true;
+    setState(() {
+      _browsing = true;
+      _mainControlsExpanded = false;
+      _browserOpenedFromPlayer = _player.loaded;
+      _browserReadyForSelection = false;
+      _autoSelectingVideo = false;
+      _browserOriginVideoId = _player.youtube?.media.videoId ?? '';
+    });
+    _syncSystemUi();
+    unawaited(() async {
+      try {
+        await _player.search(query);
+      } on Object {
+        // The page shows its own error.
+      } finally {
+        _browserOriginVideoId = _player.youtube?.media.videoId ?? '';
+        _browserOpening = false;
+      }
+    }());
+  }
+
   /// The video shrinks to the app's mini player and the browse page (with
   /// the search the video came from) comes back behind it; it keeps playing.
   void _minimize() {
@@ -653,13 +692,39 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
     unawaited(_browse?.openTab(name, keepPlace: true));
   }
 
-  /// The bar's adjustments button: there is nothing to adjust before a
-  /// video is chosen, so it only opens with one (false: the button shakes).
+  /// The adjustments button (the bar's, or the round arrow): with a video the
+  /// player comes up with the adjustments open; without one the adjustments
+  /// open all the same, with "Selecione um vídeo ou música" where the video
+  /// would be.
   bool _openAdjustmentsFromBar() {
-    if (!_player.loaded) return false;
+    if (!_player.loaded) {
+      _openAdjustmentsWithoutMedia();
+      return true;
+    }
     _finishExpandMini(openAdjustments: true);
     return true;
   }
+
+  void _openAdjustmentsWithoutMedia() {
+    if (!mounted) return;
+    pageScrolledDown.value = false;
+    setState(() {
+      _browsing = false;
+      _mainControlsExpanded = true;
+      _adjustmentsCoverVideo = false;
+    });
+  }
+
+  /// The round arrow that opens the adjustments wherever no bottom bar (with
+  /// its own adjustments button) is on screen.
+  Widget _roundAdjustmentsArrow({required Key key}) => Center(
+    key: key,
+    child: _CompactCloseAdjustments(
+      open: true,
+      noBar: true,
+      onPressed: _openAdjustmentsFromBar,
+    ),
+  );
 
   /// The mini player's "x": the video pauses and the small window goes away.
   void _closeMini() {
@@ -3157,11 +3222,22 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
                 valueListenable: pageYouTubeBars,
                 builder: (context, bars, pill) {
                   // Scrolled down: the site's bars slid away, and the
-                  // button with them. On the Shorts page the app draws the
-                  // whole bottom bar itself, under the page.
+                  // button with them; the round arrow stands in for it
+                  // while no bar is on screen.
+                  if (bars?.hidden == true && bars?.shorts != true) {
+                    return Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 8,
+                      child: _roundAdjustmentsArrow(
+                        key: const ValueKey('browseRoundArrowNoBar'),
+                      ),
+                    );
+                  }
+                  // On the Shorts page the app draws the whole bottom bar
+                  // itself, under the page; on YouTube Music too.
                   // iPhone's glass bar carries the adjustments button.
-                  if (bars?.hidden == true ||
-                      bars?.shorts == true ||
+                  if (bars?.shorts == true ||
                       bars?.music == true ||
                       (nativeGlassBar.value && bars?.pivot != null)) {
                     return const Positioned(
@@ -3199,11 +3275,16 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
                     ),
                   );
                 },
+                // A page with no bottom bar (another site, or YouTube's bar
+                // not there) and a video in the mini player: the round arrow.
                 child: _player.loaded
-                    ? const Positioned(
+                    ? Positioned(
                         left: 0,
-                        top: 0,
-                        child: SizedBox.shrink(),
+                        right: 0,
+                        bottom: 8,
+                        child: _roundAdjustmentsArrow(
+                          key: const ValueKey('browseRoundArrowLoaded'),
+                        ),
                       )
                     : Positioned(
                         left: 0,
@@ -3973,6 +4054,42 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
     );
   }
 
+  Widget _noMediaPlaceholder() => ColoredBox(
+    key: const Key('adjustmentsNoMedia'),
+    color: widget.appearance.mode == StudioAppearanceMode.light
+        ? const Color(0xFFE8EEF4)
+        : const Color(0xFF101114),
+    child: Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.music_video_outlined,
+              size: 40,
+              color: widget.appearance.mode == StudioAppearanceMode.light
+                  ? const Color(0xFF526273)
+                  : Colors.white70,
+            ),
+            const SizedBox(height: 10),
+            Text(
+              'Selecione um vídeo ou música',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: widget.appearance.mode == StudioAppearanceMode.light
+                    ? const Color(0xFF193244)
+                    : Colors.white,
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+
   Widget _mainPanel(Widget media) {
     return LayoutBuilder(
       builder: (_, box) {
@@ -4060,6 +4177,16 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
                     : null,
               ),
             ),
+            // Adjustments opened before choosing anything: where the video
+            // or song would be, what to do first.
+            if (open && !_player.loaded && !landscapePlayer && overlayTop > 40)
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                height: overlayTop,
+                child: _noMediaPlaceholder(),
+              ),
             if (open)
               AnimatedPositioned(
                 // While the bar is dragged the adjustments follow the finger
@@ -5448,6 +5575,83 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
                             ),
                           ),
                         ),
+                        _practiceToolRow(
+                          key: const Key('practiceVocal'),
+                          icon: Icons.record_voice_over_outlined,
+                          title: 'Treino vocal',
+                          subtitle: studioSpotifySkin && !studioYouTubeSkin
+                              ? 'Aquecimento e acompanhamento'
+                              : null,
+                          onTap: () => setState(
+                            () => _practiceTool =
+                                _practiceTool == 'vocal' ||
+                                    _practiceTool == 'vocalWarmup'
+                                ? null
+                                : 'vocal',
+                          ),
+                          expanded:
+                              _practiceTool == 'vocal' ||
+                              _practiceTool == 'vocalWarmup',
+                          content: Padding(
+                            key: const Key('practiceVocalContent'),
+                            padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: FilledButton.tonalIcon(
+                                        key: const Key('practiceVocalWarmup'),
+                                        onPressed: () => setState(
+                                          () => _practiceTool =
+                                              _practiceTool == 'vocalWarmup'
+                                              ? 'vocal'
+                                              : 'vocalWarmup',
+                                        ),
+                                        icon: const Icon(
+                                          Icons.music_note_outlined,
+                                          size: 18,
+                                        ),
+                                        label: const Text(
+                                          'Aquecimento vocal',
+                                          textAlign: TextAlign.center,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: FilledButton.tonalIcon(
+                                        key: const Key(
+                                          'practiceVocalAccompaniment',
+                                        ),
+                                        onPressed: _openVocalAccompaniment,
+                                        icon: const Icon(
+                                          Icons.smart_display_outlined,
+                                          size: 18,
+                                        ),
+                                        label: const Text(
+                                          'Acompanhamento vocal',
+                                          textAlign: TextAlign.center,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                if (_practiceTool == 'vocalWarmup')
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 12),
+                                    child: embeddedStudyTool(
+                                      'vocal',
+                                      beforePreview: _player.loaded
+                                          ? _player.pause
+                                          : null,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
                         if (const bool.fromEnvironment(
                           'TRANSPONO_PERSONAL_RHYTHM',
                         ))
@@ -6116,6 +6320,22 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
                             ),
                           ),
                         ),
+                      // The bottom bar slid away while scrolling down: the
+                      // round arrow keeps the adjustments one tap away.
+                      if (_playerBarShown)
+                        Positioned(
+                          bottom: MediaQuery.viewPaddingOf(context).bottom + 8,
+                          left: 0,
+                          right: 0,
+                          child: ValueListenableBuilder<bool>(
+                            valueListenable: pageScrolledDown,
+                            builder: (context, down, _) => down
+                                ? _roundAdjustmentsArrow(
+                                    key: const ValueKey('playerRoundArrowNoBar'),
+                                  )
+                                : const SizedBox.shrink(),
+                          ),
+                        ),
                       _adPill(),
                     ],
                   ),
@@ -6667,6 +6887,7 @@ class _CompactCloseAdjustments extends StatelessWidget {
     super.key,
     required this.onPressed,
     this.open = false,
+    this.noBar = false,
   });
 
   final VoidCallback onPressed;
@@ -6674,6 +6895,11 @@ class _CompactCloseAdjustments extends StatelessWidget {
   /// The same small arrow for "Abrir ajustes" (pointing up) while the page
   /// is scrolled down.
   final bool open;
+
+  /// Shown because no bottom bar is on screen (it slid away, or this page
+  /// has none): then it stays also on YouTube Music, whose adjustments
+  /// button lives in that bar.
+  final bool noBar;
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<bool>(
@@ -6683,7 +6909,7 @@ class _CompactCloseAdjustments extends StatelessWidget {
             (studioSpotifySkin && !studioYouTubeSkin) ||
             // YouTube Music: the adjustments come up from under the player
             // and the bottom bar has their button; no arrow over the page.
-            studioMusicSource
+            (studioMusicSource && !noBar)
         ? const SizedBox.shrink()
         : child!,
     child: _button(context),

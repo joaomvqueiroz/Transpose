@@ -20,6 +20,7 @@ import 'player_chord_sheet.dart';
 import 'player_presets.dart';
 import 'last_song.dart';
 import 'study_tools.dart';
+import 'vocal_warmup.dart' show vocalAccompanimentSearch;
 import 'band_session.dart';
 import 'chord_sheet.dart';
 import 'chord_browser.dart';

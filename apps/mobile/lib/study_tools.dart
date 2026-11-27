@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
@@ -7,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
 import 'microphone_tuner.dart';
+import 'vocal_warmup.dart';
 import 'band_session.dart';
 import 'band_panel.dart';
 import 'rhythm_panel.dart';
@@ -81,8 +83,153 @@ Widget embeddedStudyTool(
     rhythmPlaying: rhythmPlaying,
   ),
   'tuner' => const _InstrumentTunerTool(),
+  'vocal' => VocalWarmupTool(beforePlay: beforePreview),
   _ => throw ArgumentError.value(tool, 'tool'),
 };
+
+/// Vocal warm-up melodies (Treino → Treino vocal → Aquecimento vocal).
+class VocalWarmupTool extends StatefulWidget {
+  const VocalWarmupTool({super.key, this.beforePlay});
+
+  /// Pauses the song first, so the guide is heard alone.
+  final Future<void> Function()? beforePlay;
+
+  @override
+  State<VocalWarmupTool> createState() => _VocalWarmupToolState();
+}
+
+class _VocalWarmupToolState extends State<VocalWarmupTool> {
+  final _StudySound _sound = _StudySound();
+  VocalExercise _exercise = VocalExercise.fiveNoteScale;
+  VoiceRange _range = VoiceRange.medium;
+  int _bpm = 92;
+  bool _preparing = false;
+  int _request = 0;
+
+  static const _tempos = <(String, int)>[
+    ('Lento', 76),
+    ('Normal', 92),
+    ('Rápido', 112),
+  ];
+
+  bool get _playing => _sound.playing || _preparing || _sound.busy;
+
+  Future<void> _start() async {
+    final request = ++_request;
+    setState(() => _preparing = true);
+    try {
+      await widget.beforePlay?.call();
+      final exercise = _exercise, range = _range, bpm = _bpm;
+      // A minute or two of sound: made away from the screen's thread.
+      final bytes = await Isolate.run(
+        () => buildVocalWarmupWav(exercise: exercise, range: range, bpm: bpm),
+      );
+      if (!mounted || request != _request) return;
+      await _sound.play(bytes, loop: false);
+    } on Object {
+      if (mounted && request == _request) {
+        _sound.error = 'Não foi possível preparar o aquecimento.';
+      }
+    } finally {
+      if (mounted && request == _request) setState(() => _preparing = false);
+    }
+  }
+
+  Future<void> _stop() async {
+    ++_request;
+    setState(() => _preparing = false);
+    await _sound.stop();
+  }
+
+  void _change(VoidCallback change) {
+    setState(change);
+    if (_playing) unawaited(_start());
+  }
+
+  @override
+  void dispose() {
+    ++_request;
+    _sound.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: _sound,
+    builder: (context, _) => Column(
+      key: const Key('vocalWarmupTool'),
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: [
+            for (final exercise in VocalExercise.values)
+              ChoiceChip(
+                key: Key('vocalExercise_${exercise.name}'),
+                label: Text(exercise.title),
+                selected: exercise == _exercise,
+                onSelected: (_) => _change(() => _exercise = exercise),
+              ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Text(
+          _exercise.hint,
+          key: const Key('vocalExerciseHint'),
+          style: const TextStyle(fontSize: 12),
+        ),
+        const SizedBox(height: 10),
+        SegmentedButton<VoiceRange>(
+          key: const Key('vocalRange'),
+          showSelectedIcon: false,
+          segments: [
+            for (final range in VoiceRange.values)
+              ButtonSegment(value: range, label: Text(range.label)),
+          ],
+          selected: {_range},
+          onSelectionChanged: (value) => _change(() => _range = value.first),
+        ),
+        const SizedBox(height: 8),
+        SegmentedButton<int>(
+          key: const Key('vocalTempo'),
+          showSelectedIcon: false,
+          segments: [
+            for (final (label, bpm) in _tempos)
+              ButtonSegment(value: bpm, label: Text(label)),
+          ],
+          selected: {_bpm},
+          onSelectionChanged: (value) => _change(() => _bpm = value.first),
+        ),
+        const SizedBox(height: 6),
+        const Text(
+          'Ouve o acorde, respira e canta o padrão. Sobe meio tom de cada vez '
+          'e depois volta a descer.',
+          style: TextStyle(fontSize: 12),
+        ),
+        const SizedBox(height: 10),
+        FilledButton.icon(
+          key: const Key('vocalWarmupPlayback'),
+          onPressed: () => _playing ? _stop() : _start(),
+          icon: Icon(_playing ? Icons.stop : Icons.play_arrow),
+          label: Text(
+            _preparing
+                ? 'A preparar…'
+                : _playing
+                ? 'Parar aquecimento'
+                : 'Começar aquecimento',
+          ),
+        ),
+        if (_sound.error != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(_sound.error!),
+          ),
+      ],
+    ),
+  );
+}
 
 /// PCM16 mono WAV. Beat positions use absolute sample indices, so rounding
 /// does not accumulate between beats. The loop repeats a complete eight-bar

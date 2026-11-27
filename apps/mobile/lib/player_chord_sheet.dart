@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/material.dart';
 
 import 'chord_sheet.dart';
+import 'chord_tools.dart';
 import 'player_panel_model.dart';
 import 'studio_native_pages.dart';
 import 'studio_appearance.dart';
@@ -153,6 +154,35 @@ Color playerChordDisplayColor(int pitchClass, StudioAppearance appearance) {
   final customized = appearance.noteColors[pitchClass];
   return customized ?? playerChordNoteColors[pitchClass];
 }
+
+/// The parts of a cifra chord: 1 root, 2 accidental, 3 extensions,
+/// 4–5 bass (null when [chord] is not a chord).
+RegExpMatch? playerChordMatch(String chord) => _chordSymbol.firstMatch(chord);
+
+/// The chord written at [offset] of a sheet's [text] (a tap there), the
+/// same ones drawn in colour: on a chord line, or as [C] inside the lyrics.
+String? playerChordAt(String text, int offset) {
+  if (offset < 0 || offset > text.length) return null;
+  final lineStart = text.lastIndexOf('\n', offset == 0 ? 0 : offset - 1) + 1;
+  final lineEndAt = text.indexOf('\n', offset);
+  final lineEnd = lineEndAt < 0 ? text.length : lineEndAt;
+  if (lineStart > lineEnd) return null;
+  final line = text.substring(lineStart, lineEnd);
+  final column = offset - lineStart;
+  final chordLine = _isChordLine(line);
+  for (final match in RegExp(r'\[[^\[\]]+\]|[^\s|,;]+').allMatches(line)) {
+    // A tap lands between two letters: the token's end counts as on it.
+    if (column < match.start || column > match.end) continue;
+    final token = match[0]!;
+    final embedded = token.startsWith('[') && token.endsWith(']');
+    final chord = embedded ? token.substring(1, token.length - 1) : token;
+    if ((chordLine || embedded) && _chordSymbol.hasMatch(chord)) return chord;
+  }
+  return null;
+}
+
+/// A line made only of chords (and section names, "2x", "-").
+bool playerChordIsChordLine(String line) => _isChordLine(line);
 
 int? playerChordPitchClass(String chord) {
   final match = _chordSymbol.firstMatch(chord);
@@ -456,6 +486,60 @@ class PlayerChordSheetState extends State<PlayerChordSheet> {
   int get _displayPitch =>
       _sheet.transpose + (_sheet.followAudio ? widget.model.pitch.round() : 0);
 
+  // Tappable chords (tap one: its shape, as on Cifra Club). The text stays
+  // selectable: a plain tap puts the caret where the finger was, and the
+  // chord under it opens.
+  List<InlineSpan> _chordSpans(String text) => playerChordColorSpans(
+    text,
+    noteColors: widget.appearance.noteColors,
+    mode: widget.appearance.mode,
+  );
+
+  String _shownText = '';
+
+  void _selectionChanged(
+    TextSelection selection,
+    SelectionChangedCause? cause,
+  ) {
+    if (cause != SelectionChangedCause.tap || !selection.isCollapsed) return;
+    final chord = playerChordAt(_shownText, selection.baseOffset);
+    if (chord != null) _showChord(chord);
+  }
+
+  /// "Tom: G" beside the ± buttons; held or read aloud: the key in words
+  /// and, when moved, the sheet's original key.
+  Widget _keyLabel(ChordSheetKey now, ChordSheetKey original, int pitch) {
+    final words = pitch % 12 == 0
+        ? now.spokenName
+        : '${now.spokenName} · original: ${original.name}';
+    return Tooltip(
+      message: original.stated ? words : '$words (pelos acordes)',
+      child: Text.rich(
+        TextSpan(
+          children: [
+            const TextSpan(text: 'Tom: '),
+            TextSpan(
+              text: now.name,
+              style: TextStyle(
+                color: _accentColor,
+                fontWeight: FontWeight.w800,
+                fontSize: 14,
+              ),
+            ),
+          ],
+        ),
+        key: const Key('playerChordKey'),
+        semanticsLabel: 'Tom da cifra: $words',
+        style: const TextStyle(fontSize: 12),
+      ),
+    );
+  }
+
+  void _showChord(String chord) {
+    if (!mounted) return;
+    unawaited(showChordShapeSheet(context, chord));
+  }
+
   double _fontSizeFor(String text, double width, TextScaler scaler) {
     if (_measuredText == text &&
         _measuredWidth == width &&
@@ -677,6 +761,10 @@ class PlayerChordSheetState extends State<PlayerChordSheet> {
                     widget.model.canPitch));
         final original = _showExample ? _example : _sheet.notes;
         final text = _transposeCached(original, pitch);
+        _shownText = text;
+        // The key the sheet is in now (its own key moved by the ± buttons).
+        final originalKey = cachedChordSheetKey(original);
+        final sheetKey = originalKey?.transposed(pitch);
         if (widget.lyricsOnly) {
           return Container(
             key: const Key('playerChordSheet'),
@@ -709,13 +797,8 @@ class PlayerChordSheetState extends State<PlayerChordSheet> {
                         scrollDirection: Axis.horizontal,
                         child: SelectableText.rich(
                           key: const Key('playerChordText'),
-                          TextSpan(
-                            children: playerChordColorSpans(
-                              text,
-                              noteColors: widget.appearance.noteColors,
-                              mode: widget.appearance.mode,
-                            ),
-                          ),
+                          TextSpan(children: _chordSpans(text)),
+                          onSelectionChanged: _selectionChanged,
                           style: TextStyle(
                             fontFamily: 'monospace',
                             fontFamilyFallback: _chordMonoFallback,
@@ -834,10 +917,13 @@ class PlayerChordSheetState extends State<PlayerChordSheet> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             if (!studioSpotifySkin) ...[
-                              const Text(
-                                'Tom da cifra',
-                                style: TextStyle(fontSize: 12),
-                              ),
+                              if (sheetKey == null)
+                                const Text(
+                                  'Tom da cifra',
+                                  style: TextStyle(fontSize: 12),
+                                )
+                              else
+                                _keyLabel(sheetKey, originalKey!, pitch),
                               const SizedBox(width: 4),
                             ],
                             IconButton(
@@ -860,7 +946,12 @@ class PlayerChordSheetState extends State<PlayerChordSheet> {
                               children: [
                                 if (studioSpotifySkin)
                                   Text(
-                                    'TOM',
+                                    sheetKey == null
+                                        ? 'TOM'
+                                        : 'TOM ${sheetKey.name}',
+                                    key: sheetKey == null
+                                        ? null
+                                        : const Key('playerChordKey'),
                                     style: TextStyle(
                                       color: _mutedColor,
                                       fontSize: 11,
@@ -997,13 +1088,8 @@ class PlayerChordSheetState extends State<PlayerChordSheet> {
                     );
                     return SelectableText.rich(
                       key: const Key('playerChordText'),
-                      TextSpan(
-                        children: playerChordColorSpans(
-                          text,
-                          noteColors: widget.appearance.noteColors,
-                          mode: widget.appearance.mode,
-                        ),
-                      ),
+                      TextSpan(children: _chordSpans(text)),
+                      onSelectionChanged: _selectionChanged,
                       style: TextStyle(
                         fontFamily: 'monospace',
                         fontFamilyFallback: _chordMonoFallback,
