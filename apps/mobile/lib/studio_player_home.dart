@@ -527,6 +527,61 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
     unawaited(browse.search(query).catchError((Object _) {}));
   }
 
+  /// Treino → Treino vocal → Exercícios vocais: the panel; a reference video
+  /// chosen there opens here, in the app's own player.
+  Future<void> _openVocalPanel() async {
+    final video = await openVocalExercises(
+      context,
+      beforePlay: _player.loaded ? _player.pause : null,
+    );
+    if (video == null || !mounted) return;
+    await _openVocalVideo(video);
+  }
+
+  /// Plays a reference video at its second and, when the excerpt has an
+  /// end, repeats just that excerpt (A–B loop), so the singer can follow
+  /// the demonstration again and again.
+  Future<void> _openVocalVideo(VocalVideo video) async {
+    final watch = video.inAppUri;
+    if (_twoPages && _browse != null) {
+      _playChosen(watch);
+    } else {
+      setState(() {
+        _browsing = false;
+        _mainControlsExpanded = false;
+        _adjustmentsCoverVideo = false;
+      });
+      unawaited(_player.playWatch(watch).catchError((Object _) {}));
+    }
+    // Wait for that video to be ready (at most 20 s).
+    for (var i = 0; ; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+      if (!mounted) return;
+      final session = _player.youtube;
+      if (_player.loaded &&
+          session != null &&
+          session.media.videoId == video.youtubeId &&
+          _player.duration > Duration.zero) {
+        break;
+      }
+      if (i >= 40) return;
+    }
+    try {
+      final start = Duration(seconds: video.startSec);
+      await _player.seek(start);
+      final end = video.endSec;
+      if (end == null || !_player.canLoop) return;
+      if (_player.loopEnabled) await _player.toggleLoop();
+      await _player.markA();
+      await _player.seek(Duration(seconds: end));
+      await _player.markB();
+      await _player.seek(start);
+      if (!_player.loopEnabled) await _player.toggleLoop();
+    } on Object {
+      // The video still plays from its second; only the loop is missing.
+    }
+  }
+
   /// Treino → Treino vocal → Acompanhamento vocal: YouTube's results for
   /// warm-up videos that go straight to the exercises (no talking first).
   void _openVocalAccompaniment() {
@@ -5598,6 +5653,19 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
+                                FilledButton.icon(
+                                  key: const Key('practiceVocalPanel'),
+                                  style: FilledButton.styleFrom(
+                                    minimumSize: const Size(48, 48),
+                                  ),
+                                  onPressed: _openVocalPanel,
+                                  icon: const Icon(
+                                    Icons.menu_book_outlined,
+                                    size: 18,
+                                  ),
+                                  label: const Text(VocalStrings.openPanel),
+                                ),
+                                const SizedBox(height: 8),
                                 Row(
                                   children: [
                                     Expanded(

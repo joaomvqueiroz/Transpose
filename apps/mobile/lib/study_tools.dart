@@ -87,6 +87,100 @@ Widget embeddedStudyTool(
   _ => throw ArgumentError.value(tool, 'tool'),
 };
 
+/// "Ouvir a melodia" in the vocal panel: the app's piano guide for one
+/// exercise, with the voice range to choose.
+class VocalGuideButton extends StatefulWidget {
+  const VocalGuideButton({
+    super.key,
+    required this.exercise,
+    required this.label,
+    this.beforePlay,
+  });
+
+  final VocalExercise exercise;
+  final String label;
+  final Future<void> Function()? beforePlay;
+
+  @override
+  State<VocalGuideButton> createState() => _VocalGuideButtonState();
+}
+
+class _VocalGuideButtonState extends State<VocalGuideButton> {
+  final _StudySound _sound = _StudySound();
+  VoiceRange _range = VoiceRange.medium;
+  bool _preparing = false;
+  int _request = 0;
+
+  bool get _playing => _sound.playing || _sound.busy || _preparing;
+
+  Future<void> _start() async {
+    final request = ++_request;
+    setState(() => _preparing = true);
+    try {
+      await widget.beforePlay?.call();
+      final exercise = widget.exercise, range = _range;
+      final bytes = await Isolate.run(
+        () => buildVocalWarmupWav(exercise: exercise, range: range),
+      );
+      if (!mounted || request != _request) return;
+      await _sound.play(bytes, loop: false);
+    } on Object {
+      if (mounted && request == _request) {
+        _sound.error = 'Não foi possível preparar a melodia.';
+      }
+    } finally {
+      if (mounted && request == _request) setState(() => _preparing = false);
+    }
+  }
+
+  Future<void> _stop() async {
+    ++_request;
+    setState(() => _preparing = false);
+    await _sound.stop();
+  }
+
+  @override
+  void dispose() {
+    ++_request;
+    _sound.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: _sound,
+    builder: (context, _) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SegmentedButton<VoiceRange>(
+          key: const Key('vocalGuideRange'),
+          showSelectedIcon: false,
+          segments: [
+            for (final range in VoiceRange.values)
+              ButtonSegment(value: range, label: Text(range.label)),
+          ],
+          selected: {_range},
+          onSelectionChanged: (value) {
+            setState(() => _range = value.first);
+            if (_playing) unawaited(_start());
+          },
+        ),
+        const SizedBox(height: 6),
+        OutlinedButton.icon(
+          key: const Key('vocalGuidePlayback'),
+          style: OutlinedButton.styleFrom(minimumSize: const Size(48, 48)),
+          onPressed: () => _playing ? _stop() : _start(),
+          icon: Icon(_playing ? Icons.stop : Icons.piano_outlined),
+          label: Text(
+            _preparing ? 'A preparar…' : (_playing ? 'Parar' : widget.label),
+          ),
+        ),
+        if (_sound.error != null) Text(_sound.error!),
+      ],
+    ),
+  );
+}
+
 /// Vocal warm-up melodies (Treino → Treino vocal → Aquecimento vocal).
 class VocalWarmupTool extends StatefulWidget {
   const VocalWarmupTool({super.key, this.beforePlay});
