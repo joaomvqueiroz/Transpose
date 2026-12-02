@@ -1410,6 +1410,24 @@ class WebViewYouTubeSession extends YouTubeBrowserSession {
     }
   }
 
+  /// In the app's mini player the page is drawn smaller and clipped, but its
+  /// native view keeps the full size, and on iPhone it took every touch in
+  /// that area (under the mini player, down to the bottom bar): taps on the
+  /// list there never arrived. While small, the page takes no touches; the
+  /// mini player's own taps are Flutter's and still work.
+  @override
+  Future<void> setAppMiniSurface(bool visible) async {
+    final bool changed = appMiniSurface != visible;
+    await super.setAppMiniSurface(visible);
+    final GeckoWebViewController? gecko = _gecko;
+    if (!changed || gecko == null || _disposed) return;
+    try {
+      await gecko.setTouchable(!visible);
+    } on Object {
+      // The view may be going away; nothing else depends on this.
+    }
+  }
+
   @override
   Future<void> applyPageRoles() async {
     if (_disposed) return;

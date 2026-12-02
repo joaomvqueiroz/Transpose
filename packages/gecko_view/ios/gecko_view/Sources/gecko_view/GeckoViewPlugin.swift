@@ -91,6 +91,14 @@ public class GeckoViewPlugin: NSObject, FlutterPlugin {
 
   func host(_ id: Int) -> TransponoGeckoHost? { hosts[id] }
 
+  /// Whether each session's view takes touches (see "setTouchable").
+  private(set) var touchable: [Int: Bool] = [:]
+  private let views = NSMapTable<NSNumber, GeckoPlatformView>.strongToWeakObjects()
+
+  func register(_ view: GeckoPlatformView, id: Int) {
+    views.setObject(view, forKey: NSNumber(value: id))
+  }
+
   public func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
     let args = call.arguments as? [String: Any] ?? [:]
     if call.method == "isAvailable" {
@@ -143,6 +151,14 @@ public class GeckoViewPlugin: NSObject, FlutterPlugin {
     case "setActive":
       host.setActive((args["active"] as? Bool) ?? true)
       result(nil)
+    case "setTouchable":
+      // A page drawn smaller and clipped (the app's mini player) keeps its
+      // full-size native view, and iOS sends that view every touch inside
+      // its frame, clipped or not: the page under it never got them.
+      let on = (args["touchable"] as? Bool) ?? true
+      touchable[id] = on
+      views.object(forKey: NSNumber(value: id))?.setTouchable(on)
+      result(nil)
     case "setBackgroundColor":
       let argb = (args["color"] as? NSNumber)?.uint32Value ?? 0xFF000000
       host.setBackground(UIColor(
@@ -170,6 +186,7 @@ public class GeckoViewPlugin: NSObject, FlutterPlugin {
       host.close()
       hosts.removeValue(forKey: id)
       channels.removeValue(forKey: id)
+      touchable.removeValue(forKey: id)
       result(nil)
     default:
       result(FlutterMethodNotImplemented)
@@ -250,13 +267,38 @@ final class GeckoPlatformViewFactory: NSObject, FlutterPlatformViewFactory {
     -> FlutterPlatformView
   {
     let id = ((args as? [String: Any])?["id"] as? NSNumber)?.intValue ?? -1
-    return GeckoPlatformView(host: plugin?.host(id))
+    let view = GeckoPlatformView(host: plugin?.host(id))
+    plugin?.register(view, id: id)
+    view.setTouchable(plugin?.touchable[id] ?? true)
+    return view
+  }
+}
+
+/// Applies the touch setting to the view Flutter wraps it in as soon as it
+/// is placed there (Flutter's touch-intercepting view is its superview).
+final class GeckoContainerView: UIView {
+  var touchable = true {
+    didSet { apply() }
+  }
+
+  override func didMoveToSuperview() {
+    super.didMoveToSuperview()
+    apply()
+  }
+
+  private func apply() {
+    isUserInteractionEnabled = touchable
+    // UIKit returns the superview itself when none of its subviews takes a
+    // touch, so only switching it off lets the touch reach the view below.
+    superview?.isUserInteractionEnabled = touchable
   }
 }
 
 final class GeckoPlatformView: NSObject, FlutterPlatformView {
-  private let container = UIView()
+  private let container = GeckoContainerView()
   private let host: TransponoGeckoHost?
+
+  func setTouchable(_ on: Bool) { container.touchable = on }
 
   init(host: TransponoGeckoHost?) {
     self.host = host

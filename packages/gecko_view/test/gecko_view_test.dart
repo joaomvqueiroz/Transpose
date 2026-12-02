@@ -53,6 +53,15 @@ void main() {
     });
   });
 
+  test('switches the native view\'s touches off and on', () async {
+    final GeckoWebViewController controller = GeckoWebViewController();
+    await controller.setTouchable(false);
+    expect(calls.last.method, 'setTouchable');
+    expect(calls.last.arguments, <String, Object?>{'id': 7, 'touchable': false});
+    await controller.setTouchable(true);
+    expect(calls.last.arguments, <String, Object?>{'id': 7, 'touchable': true});
+  });
+
   test('returns evaluate results like WKWebView', () async {
     reply = (MethodCall call) => call.method == 'evaluate' ? '{"a":1}' : null;
     final GeckoWebViewController controller = GeckoWebViewController();

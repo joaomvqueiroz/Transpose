@@ -231,23 +231,6 @@ void main() {
       expect(browse.publishesPageState, isTrue);
       expect(player.publishesPageState, isFalse);
 
-      // The player's page under the mini player is only the video's height:
-      // on iPhone the clip does not stop the native view taking touches, and
-      // a full-height page swallowed every tap on the list below the mini
-      // player.
-      final Size page = tester.getSize(
-        find
-            .descendant(
-              of: find.byKey(const Key('appMiniPlayerTouch')),
-              matching: find.byType(SizedBox),
-            )
-            .first,
-      );
-      final double screenWidth = tester.view.physicalSize.width /
-          tester.view.devicePixelRatio;
-      expect(page.width, screenWidth);
-      expect(page.height, closeTo(screenWidth * 9 / 16, .01));
-
       // Only two buttons on it, like the YouTube app: pause and close.
       expect(find.byKey(const Key('appMiniPlayerPause')), findsOneWidget);
       expect(find.byKey(const Key('appMiniPlayerClose')), findsOneWidget);

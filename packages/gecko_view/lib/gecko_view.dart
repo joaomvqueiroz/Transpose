@@ -251,6 +251,12 @@ class GeckoWebViewController extends PlatformWebViewController {
   Future<void> setActive(bool active) =>
       _call<void>('setActive', <String, Object?>{'active': active});
 
+  /// Whether the native view takes touches. A view drawn smaller and clipped
+  /// keeps its full-size native frame, which on iPhone takes every touch in
+  /// it, clipped or not; switched off, they reach what is under it.
+  Future<void> setTouchable(bool touchable) =>
+      _call<void>('setTouchable', <String, Object?>{'touchable': touchable});
+
   Future<void> dispose() async {
     if (_disposed) return;
     final int id = await _ready;

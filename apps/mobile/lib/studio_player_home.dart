@@ -3026,28 +3026,20 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
                       // are transformed and clipped. A tap anywhere but the
                       // two buttons expands the video, avoiding scaled
                       // native hit-test coordinates.
-                      //
-                      // Only the video's own height (16:9 of the width) is
-                      // kept: on iPhone the clip hides the rest of the native
-                      // view but does not stop it taking touches, so a
-                      // full-height page left an invisible area under the
-                      // mini player (to the bottom bar) where taps on the
-                      // list never arrived.
                       child: IgnorePointer(
                         child: OverflowBox(
                           alignment: Alignment.topLeft,
                           minWidth: screen.width,
                           maxWidth: screen.width,
-                          minHeight: screen.width * 9 / 16,
-                          maxHeight: screen.width * 9 / 16,
+                          minHeight: screen.height,
+                          maxHeight: screen.height,
                           child: Transform(
                             alignment: Alignment.topLeft,
                             transform: Matrix4.identity()
                               ..translateByDouble(shiftX, shiftY, 0, 1)
                               ..scaleByDouble(scale, scale, 1, 1),
-                            child: SizedBox(
-                              width: screen.width,
-                              height: screen.width * 9 / 16,
+                            child: SizedBox.fromSize(
+                              size: screen,
                               child: media,
                             ),
                           ),
