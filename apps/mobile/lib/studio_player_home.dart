@@ -6173,6 +6173,13 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
   Widget build(BuildContext context) {
     // Before any card is built: the mixed themes draw them darker.
     studioGlassDarkPanels = widget.appearance.darkPanels;
+    // Two pages: the browse page works only while it is on screen. Behind the
+    // full player it is paused (it kept the iPhone busy: 02/12/2026, 1,3 GB
+    // and the player page's taps going unanswered).
+    final browsePage = _browse;
+    if (browsePage != null && browsePage.pageVisible != _browsing) {
+      unawaited(browsePage.setPageVisible(_browsing));
+    }
     final media = _mediaSurface();
     if (inPictureInPicture.value && _player.loaded && _player.isYouTube) {
       return _pipView(media);

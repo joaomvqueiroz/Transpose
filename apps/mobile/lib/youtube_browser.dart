@@ -610,6 +610,14 @@ abstract class YouTubeBrowserSession extends ChangeNotifier {
   /// Applies [browseOnly] and [appMini] to the current page.
   Future<void> applyPageRoles() async {}
 
+  /// Whether this page is on screen. A hidden page is paused in the engine
+  /// (Gecko: no rendering, timers slowed) and not read by the app.
+  bool pageVisible = true;
+
+  Future<void> setPageVisible(bool visible) async {
+    pageVisible = visible;
+  }
+
   Future<void> setAppMiniSurface(bool visible) async {
     appMiniSurface = visible;
     await applyPageRoles();
@@ -855,7 +863,9 @@ class WebViewYouTubeSession extends YouTubeBrowserSession {
     _timer = Timer.periodic(const Duration(milliseconds: 400), (_) {
       // A page that only browses (the player is another page) is read
       // less often: every call to a page costs the phone's main thread.
-      if (browseOnly && _pollTick++ % 3 != 0) return;
+      // Hidden behind the full player it is not read at all; on screen,
+      // every 0.8 s, so a tap on a video opens it without a long wait.
+      if (browseOnly && (!pageVisible || _pollTick++ % 2 != 0)) return;
       unawaited(refresh());
       unawaited(_checkContentReady());
     });
@@ -1388,6 +1398,19 @@ class WebViewYouTubeSession extends YouTubeBrowserSession {
   }
 
   @override
+  Future<void> setPageVisible(bool visible) async {
+    final bool changed = pageVisible != visible;
+    pageVisible = visible;
+    final GeckoWebViewController? gecko = _gecko;
+    if (!changed || gecko == null || _disposed) return;
+    try {
+      await gecko.setActive(visible);
+    } on Object {
+      // The view may be going away; nothing else depends on this.
+    }
+  }
+
+  @override
   Future<void> applyPageRoles() async {
     if (_disposed) return;
     try {
@@ -1481,7 +1504,10 @@ class WebViewYouTubeSession extends YouTubeBrowserSession {
   Future<void> playWatch(Uri watch) async {
     if (!isYouTubeBrowserUri(watch)) throw ArgumentError.value(watch);
     try {
-      await command('pause');
+      // At most a moment for the old video to confirm its pause: the
+      // command waits up to 18 s for the page, and a busy page (seen on the
+      // iPhone, 02/12/2026) left the chosen video "not opening" that long.
+      await command('pause').timeout(const Duration(milliseconds: 1200));
     } on Object {
       // Nothing to pause (no bridge on this page yet, or Gecko's relay
       // still connecting): the new video opens anyway.
