@@ -286,11 +286,33 @@ final class GeckoContainerView: UIView {
     apply()
   }
 
+  // Flutter may move the wrappers into a new clipping view (no new
+  // superview for this one, but a new window path).
+  override func didMoveToWindow() {
+    super.didMoveToWindow()
+    apply()
+  }
+
+  override func layoutSubviews() {
+    super.layoutSubviews()
+    apply()
+  }
+
   private func apply() {
     isUserInteractionEnabled = touchable
-    // UIKit returns the superview itself when none of its subviews takes a
-    // touch, so only switching it off lets the touch reach the view below.
-    superview?.isUserInteractionEnabled = touchable
+    // Flutter wraps a platform view in a touch-intercepting view, itself in
+    // a clipping view sized to the platform view. UIKit hands a touch to the
+    // deepest view whose bounds contain it, and returns a wrapper itself
+    // when none of its subviews takes it, so every wrapper up to Flutter's
+    // own view is switched off; only then does the touch reach the view
+    // under them (the browse page).
+    var view = superview
+    while let wrapper = view {
+      // Flutter's own view is its view controller's root view: never off.
+      if wrapper.next is UIViewController || wrapper is UIWindow { break }
+      wrapper.isUserInteractionEnabled = touchable
+      view = wrapper.superview
+    }
   }
 }
 
