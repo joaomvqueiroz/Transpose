@@ -138,6 +138,14 @@ public final class TransponoGeckoBridge: NSObject, NavigationDelegate, ProgressD
     GeckoRuntime.setDefaultPrefs([
       "media.autoplay.default": 0,
       "media.autoplay.blocking_policy": 0,
+      // Memory: up to two YouTube pages (browse and player) stay alive at
+      // once and the app reached 1.3 GB. Gecko's desktop-sized defaults are
+      // capped here; nothing the pages need is turned off.
+      "browser.cache.memory.capacity": 16384,  // KB
+      "image.mem.surfacecache.max_size_kb": 65536,
+      "browser.sessionhistory.max_total_viewers": 0,  // no back-forward cache
+      // YouTube's buffered video (MSE) per page; it refills as it plays.
+      "media.mediasource.eviction_threshold.video": 60_000_000,
     ])
   }
 
