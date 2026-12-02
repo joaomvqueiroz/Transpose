@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:transpose_mobile/home_button_visibility.dart';
+import 'package:transpose_mobile/last_song.dart';
+import 'package:transpose_mobile/player_presets.dart';
 import 'package:transpose_mobile/studio_appearance.dart';
 import 'package:transpose_mobile/studio_visual_app.dart';
 import 'package:transpose_mobile/youtube_browser.dart';
@@ -485,6 +487,20 @@ void main() {
       expect(find.byKey(const Key('adjustmentsNoMedia')), findsOneWidget);
       expect(find.text('Selecione um vídeo ou música'), findsOneWidget);
       expect(tester.takeException(), isNull);
+
+      // Closed again with nothing chosen: back to the video list (it used to
+      // leave "Escolha a sua música" with no way back to YouTube).
+      final close = find.byKey(const Key('visualCloseAdjustments'));
+      final compact = find.byKey(const Key('visualCloseAdjustmentsCompact'));
+      await tester.tap(
+        close.evaluate().isNotEmpty ? close.first : compact.first,
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('adjustmentsNoMedia')), findsNothing);
+      expect(find.text('Escolha a sua música'), findsNothing);
+      expect(find.text('Página de pesquisa'), findsOneWidget);
+      expect(browse.publishesPageState, isTrue);
+      expect(tester.takeException(), isNull);
     },
   );
 
@@ -531,5 +547,64 @@ void main() {
     await tester.pumpAndSettle();
     expect(player.browseOnly, isFalse);
     expect(player.startedUri, isNotNull);
+  });
+
+  group('oferta «Continuar» da última música', () {
+    const PlayerPreset song = PlayerPreset(
+      id: '1',
+      name: 'Teu Reino',
+      title: 'Teu Reino',
+      sourceId: 'aqz-KE-bpKQ',
+      locator: 'aqz-KE-bpKQ',
+      youtube: true,
+      pitch: 0,
+      speed: 1,
+      positionMs: 0,
+    );
+
+    Widget studio(Key key) => MaterialApp(
+      home: StudioVisualHome(
+        key: key,
+        openSearchWhenEmpty: true,
+        youtubeSessionFactory: FakeYouTubeSession.new,
+        browseSessionFactory: _BrowseSession.new,
+      ),
+    );
+
+    testWidgets('desaparece sozinha ao fim dos seus 8 segundos', (
+      tester,
+    ) async {
+      await tester.runAsync(
+        () => LastSong().remember(song, 'm.youtube.com'),
+      );
+      await tester.pumpWidget(studio(const Key('a')));
+      await tester.pump(const Duration(seconds: 5));
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text('Continuar «Teu Reino»?'), findsOneWidget);
+      // A snack bar with a button stays forever unless told otherwise.
+      await tester.pump(const Duration(seconds: 9));
+      await tester.pumpAndSettle();
+      expect(find.text('Continuar «Teu Reino»?'), findsNothing);
+    });
+
+    testWidgets('sai com o estúdio (outra fonte escolhida)', (tester) async {
+      await tester.runAsync(
+        () => LastSong().remember(song, 'm.youtube.com'),
+      );
+      await tester.pumpWidget(studio(const Key('a')));
+      await tester.pump(const Duration(seconds: 5));
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text('Continuar «Teu Reino»?'), findsOneWidget);
+      // The studio goes (as when Spotify is chosen); the app's root
+      // messenger stays, and the offer must not stay over the next screen.
+      await tester.pumpWidget(
+        const MaterialApp(home: Scaffold(body: Text('Outra fonte'))),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(find.text('Continuar «Teu Reino»?'), findsNothing);
+    });
   });
 }

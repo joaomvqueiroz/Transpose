@@ -1282,7 +1282,18 @@
       if (!window.__transponoBrowseOnly || !event.target || !event.target.closest) return;
       // Shorts are not handed over: they open here, in the site's own
       // vertical player, like in the YouTube app.
-      const link = event.target.closest('a[href*="/watch?"]');
+      let link = event.target.closest('a[href*="/watch?"]');
+      // A video previewing by itself (the list's first video) has the
+      // site's inline player over its picture: the tap lands in that player,
+      // not in the video's link, and was lost. The link under the finger is
+      // used then; the player's own buttons (sound, captions) keep working.
+      if (!link && !event.target.closest('button, a') &&
+          typeof document.elementsFromPoint === 'function') {
+        for (const under of document.elementsFromPoint(event.clientX, event.clientY)) {
+          const found = under.closest && under.closest('a[href*="/watch?"]');
+          if (found) { link = found; break; }
+        }
+      }
       if (!link) return;
       let url;
       try { url = new URL(link.getAttribute('href'), window.location.href); } catch (_) { return; }

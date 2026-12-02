@@ -242,6 +242,9 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
     }
   }
 
+  /// The "Continuar «…»?" offer while it is shown.
+  ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? _lastSongOffer;
+
   /// Opened again with nothing playing: offer the song from last time, once.
   Future<void> _offerLastSong() async {
     if (!mounted || studioSpotifySource || _player.loaded) return;
@@ -250,11 +253,14 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
     unawaited(_lastSong.forget().catchError((Object _) {}));
     final String title = song.title.trim().characters.take(40).toString();
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    ScaffoldMessenger.of(context).showSnackBar(
+    _lastSongOffer = ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('Continuar «$title»?'),
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 8),
+        // A snack bar with a button stays until closed unless told
+        // otherwise: this offer goes away by itself after its 8 seconds.
+        persist: false,
         margin: const EdgeInsets.fromLTRB(12, 0, 12, 72),
         action: SnackBarAction(
           label: 'Continuar',
@@ -269,6 +275,13 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
           },
         ),
       ),
+    );
+    final offer = _lastSongOffer!;
+    // Closed (by time, its button or a swipe): nothing left to close later.
+    unawaited(
+      offer.closed.then((_) {
+        if (identical(_lastSongOffer, offer)) _lastSongOffer = null;
+      }),
     );
   }
 
@@ -789,9 +802,14 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
     return true;
   }
 
+  /// The adjustments were opened from the browse page with nothing loaded:
+  /// closing them goes back to that page (see _toggleMainAdjustments).
+  bool _adjustmentsLeftBrowse = false;
+
   void _openAdjustmentsWithoutMedia() {
     if (!mounted) return;
     pageScrolledDown.value = false;
+    _adjustmentsLeftBrowse = _browsing && _browse != null;
     setState(() {
       _browsing = false;
       _mainControlsExpanded = true;
@@ -1112,6 +1130,10 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
 
   @override
   void dispose() {
+    // The offer lives in the app's root messenger: leaving this studio
+    // (another source chosen) must not leave it over the next screen.
+    _lastSongOffer?.close();
+    _lastSongOffer = null;
     adjustmentsCoverScreen.value = false;
     pageAdjustRequests.removeListener(_pageAdjust);
     BackgroundPlayback.unlisten(_backgroundAction);
@@ -1371,13 +1393,25 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
       return;
     }
     if (_mainControlsExpanded) _stopChordAutoScroll();
+    bool backToBrowse = false;
     setState(() {
       _closeCompact = false;
       _sheetLow = false;
       _mainControlsExpanded = !_mainControlsExpanded;
       _adjustmentsCoverVideo = false;
       _seekPreviewMs = null;
+      // Opened from the video list with nothing chosen: closed, the list
+      // comes back (it used to leave "Escolha a sua música" with no way
+      // back to YouTube but restarting the app).
+      if (!_mainControlsExpanded && _adjustmentsLeftBrowse) {
+        _adjustmentsLeftBrowse = false;
+        if (!_player.loaded && _browse != null) {
+          _browsing = true;
+          backToBrowse = true;
+        }
+      }
     });
+    if (backToBrowse) _syncPageRoles();
     // "Abrir ajustes" brings the page's video list back up to the player;
     // closing the adjustments returns the list to where it was.
     final session = _player.youtube;
