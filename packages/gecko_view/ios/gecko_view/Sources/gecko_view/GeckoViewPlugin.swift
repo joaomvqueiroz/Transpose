@@ -278,8 +278,22 @@ final class GeckoPlatformViewFactory: NSObject, FlutterPlatformViewFactory {
 /// is placed there (Flutter's touch-intercepting view is its superview).
 final class GeckoContainerView: UIView {
   var touchable = true {
-    didSet { apply() }
+    didSet {
+      if touchable != oldValue {
+        // Not touchable = drawn small in the app's mini player: the page
+        // keeps the size it has now, so Flutter can shrink this view to the
+        // video's area (iOS gives a platform view every touch in its frame)
+        // without the page turning into YouTube's paused tiny player.
+        keptSize = touchable ? nil : engineView?.frame.size
+        setNeedsLayout()
+      }
+      apply()
+    }
   }
+
+  /// The engine's view, sized here rather than by autoresizing.
+  weak var engineView: UIView?
+  private var keptSize: CGSize?
 
   override func didMoveToSuperview() {
     super.didMoveToSuperview()
@@ -295,6 +309,13 @@ final class GeckoContainerView: UIView {
 
   override func layoutSubviews() {
     super.layoutSubviews()
+    if let engineView {
+      var size = bounds.size
+      if let kept = keptSize {
+        size = CGSize(width: max(size.width, kept.width), height: max(size.height, kept.height))
+      }
+      engineView.frame = CGRect(origin: .zero, size: size)
+    }
     apply()
   }
 
@@ -326,12 +347,15 @@ final class GeckoPlatformView: NSObject, FlutterPlatformView {
     self.host = host
     super.init()
     container.backgroundColor = .black
+    // The page may be larger than this view (see GeckoContainerView.touchable).
+    container.clipsToBounds = true
     guard let host else { return }
     let engineView = host.view
     engineView.removeFromSuperview()
     engineView.frame = container.bounds
-    engineView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+    engineView.autoresizingMask = []
     container.addSubview(engineView)
+    container.engineView = engineView
     host.setActive(true)
   }
 

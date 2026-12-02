@@ -2991,6 +2991,26 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
     screen.width * 9 / 16,
   );
 
+  /// The page in the mini player: full-screen size, or (once the native view
+  /// keeps its own size, see [YouTubeBrowserSession.pageSizeKept]) only the
+  /// video's area at the top, so iOS sends the rest of the screen's touches
+  /// to the browse page under it.
+  Widget _miniMediaBox(Widget media, Size screen) {
+    return Align(
+      alignment: Alignment.topLeft,
+      child: ValueListenableBuilder<bool>(
+        valueListenable: _player.youtube?.pageSizeKept ?? _notKept,
+        builder: (context, small, _) => SizedBox(
+          width: screen.width,
+          height: small ? screen.width * 9 / 16 : screen.height,
+          child: media,
+        ),
+      ),
+    );
+  }
+
+  static final ValueNotifier<bool> _notKept = ValueNotifier<bool>(false);
+
   Widget _miniPlayer(Widget media, Size screen, EdgeInsets padding) {
     final Rect mini = _miniRect(screen, padding);
     final Rect full = _miniFullRect(screen, padding);
@@ -3072,10 +3092,7 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
                             transform: Matrix4.identity()
                               ..translateByDouble(shiftX, shiftY, 0, 1)
                               ..scaleByDouble(scale, scale, 1, 1),
-                            child: SizedBox.fromSize(
-                              size: screen,
-                              child: media,
-                            ),
+                            child: _miniMediaBox(media, screen),
                           ),
                         ),
                       ),

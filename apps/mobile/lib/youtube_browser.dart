@@ -589,6 +589,14 @@ abstract class YouTubeBrowserSession extends ChangeNotifier {
   /// The page then renders just the video into the WebView's real viewport.
   bool appMiniSurface = false;
 
+  /// True while the page's native view keeps its size whatever size Flutter
+  /// gives it (iOS Gecko, while [appMiniSurface]). The mini player then
+  /// gives it only the video's area: iOS hands a platform view every touch
+  /// inside its frame, so a full-size frame took the browse page's touches
+  /// around the small window, and a page really made smaller turns into
+  /// YouTube's paused "tiny" player.
+  final ValueNotifier<bool> pageSizeKept = ValueNotifier<bool>(false);
+
   /// A Short started playing in a [browseOnly] page, in the site's own
   /// vertical player (Shorts are not handed to the player page).
   VoidCallback? onShortsPlaying;
@@ -1418,11 +1426,21 @@ class WebViewYouTubeSession extends YouTubeBrowserSession {
   @override
   Future<void> setAppMiniSurface(bool visible) async {
     final bool changed = appMiniSurface != visible;
+    // Full size again before anything else: the native view follows
+    // Flutter's size once it takes touches.
+    if (!visible) pageSizeKept.value = false;
     await super.setAppMiniSurface(visible);
     final GeckoWebViewController? gecko = _gecko;
     if (!changed || gecko == null || _disposed) return;
     try {
+      // Not touchable also freezes the native view's size (see the plugin).
       await gecko.setTouchable(!visible);
+      if (visible &&
+          appMiniSurface &&
+          !_disposed &&
+          defaultTargetPlatform == TargetPlatform.iOS) {
+        pageSizeKept.value = true;
+      }
     } on Object {
       // The view may be going away; nothing else depends on this.
     }
@@ -1691,6 +1709,7 @@ class WebViewYouTubeSession extends YouTubeBrowserSession {
     if (!browseOnly) musicSongTabs.value = null;
     if (!browseOnly) musicPlayerTint.value = null;
     if (!browseOnly) pageUnmutePrompt.value = false;
+    pageSizeKept.value = false;
     _disposed = true;
     _timer?.cancel();
     if (_native case final native?) native.dispose();

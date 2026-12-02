@@ -57,6 +57,52 @@ void main() {
   });
 
   testWidgets(
+    'mini player: com a página de tamanho fixo, só a área do vídeo fica nele',
+    (tester) async {
+      tester.view.physicalSize = const Size(1179, 2556);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      final browse = _BrowseSession();
+      final player = _InteractivePlayerSession();
+      await tester.pumpWidget(
+        StudioVisualApp(
+          openSearchWhenEmpty: true,
+          youtubeSessionFactory: () => player,
+          browseSessionFactory: () => browse,
+        ),
+      );
+      await tester.pumpAndSettle();
+      browse.onOpenRequest!(
+        Uri.https('m.youtube.com', '/watch', {'v': 'abcdefghijk'}),
+      );
+      await tester.pumpAndSettle();
+      player.state = const YouTubeMediaState(
+        videoId: 'abcdefghijk',
+        title: 'Música',
+        hasVideo: true,
+        playing: true,
+        duration: 200,
+      );
+      player.notifyListeners();
+      await tester.pumpAndSettle();
+      player.onMinimizeRequest!();
+      await tester.pumpAndSettle();
+      final page = find.byKey(const Key('playerPageTapTarget'));
+      const double width = 1179 / 3;
+      expect(tester.getSize(page), const Size(width, 2556 / 3));
+
+      player.pageSizeKept.value = true;
+      await tester.pump();
+      expect(tester.getSize(page), const Size(width, width * 9 / 16));
+
+      // Leaving the mini player gives the page its full size first.
+      player.pageSizeKept.value = false;
+      await tester.pump();
+      expect(tester.getSize(page), const Size(width, 2556 / 3));
+    },
+  );
+
+  testWidgets(
     'duas páginas: escolher outra vez o vídeo que já toca não o recomeça',
     (tester) async {
       tester.view.physicalSize = const Size(1179, 2556);
