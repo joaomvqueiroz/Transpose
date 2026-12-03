@@ -31,6 +31,11 @@ enum TransponoMain {
       unsafeBitCast(symbol, to: GeckoMain.self)(CommandLine.argc, CommandLine.unsafeArgv)
       return
     }
+    // Why Gecko is not running, in the device log (Console / syslog): a
+    // signing or install problem shows here instead of a silent fallback to
+    // Safari's engine.
+    let reason = dlerror().map { String(cString: $0) } ?? "framework not in the app"
+    NSLog("Transpono: Gecko off, using WebKit: %@", reason)
     _ = UIApplicationMain(
       CommandLine.argc, CommandLine.unsafeArgv, nil, NSStringFromClass(AppDelegate.self))
   }
