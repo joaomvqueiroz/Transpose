@@ -44,10 +44,10 @@ flutter_launcher_icons:
   android: true
   ios: true
   image_path: assets/branding/transpono_launcher.png
-  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_background: "#F8F9FC"
   adaptive_icon_foreground: assets/branding/transpono_adaptive.png
   remove_alpha_ios: true
-  background_color_ios: "#FFFFFF"
+  background_color_ios: "#F8F9FC"
 
 flutter:
   uses-material-design: true
