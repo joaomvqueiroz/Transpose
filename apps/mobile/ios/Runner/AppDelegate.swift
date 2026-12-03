@@ -2,6 +2,7 @@ import AVFoundation
 import Flutter
 import MediaPlayer
 import UIKit
+import WebKit
 
 /// Process entry point.
 ///
@@ -59,6 +60,7 @@ enum TransponoNative {
     guard let registrar = registry.registrar(forPlugin: "TransponoNative") else { return }
     let messenger = registrar.messenger()
     background = TransponoBackground(messenger: messenger)
+    TransponoWebTouch.register(messenger: messenger)
     let external = FlutterMethodChannel(name: "transpono/external", binaryMessenger: messenger)
     external.setMethodCallHandler { call, result in
       guard call.method == "open",
@@ -72,6 +74,84 @@ enum TransponoNative {
         UIApplication.shared.open(url, options: [:]) { opened in result(opened) }
       }
     }
+  }
+}
+
+/// The app's mini player draws the player page's WKWebView smaller and
+/// clipped, but the native view keeps its full-screen frame, and iOS hands
+/// it every touch inside that frame: the browse page around the small window
+/// got none. `setTouchable` {match, touchable: false} switches touches off on
+/// the web view whose page URL contains `match`, and on the views Flutter
+/// wraps it in, so the touch reaches the view under them; true restores them.
+enum TransponoWebTouch {
+  private static var channel: FlutterMethodChannel?
+  /// Views switched off, to switch back on.
+  private static let off = NSHashTable<UIView>.weakObjects()
+  private static var timer: Timer?
+  private static var match: String?
+
+  static func register(messenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(name: "transpono/web_touch", binaryMessenger: messenger)
+    channel.setMethodCallHandler { call, result in
+      guard call.method == "setTouchable", let args = call.arguments as? [String: Any] else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      let touchable = (args["touchable"] as? Bool) ?? true
+      DispatchQueue.main.async {
+        if touchable {
+          restore()
+        } else if let wanted = args["match"] as? String, !wanted.isEmpty {
+          match = wanted
+          apply()
+          // Flutter may rebuild the wrappers while the window moves: check
+          // again until touches are back.
+          timer?.invalidate()
+          timer = Timer.scheduledTimer(withTimeInterval: 0.4, repeats: true) { _ in apply() }
+        }
+        result(nil)
+      }
+    }
+    self.channel = channel
+  }
+
+  private static func apply() {
+    guard let match else { return }
+    for scene in UIApplication.shared.connectedScenes {
+      guard let windowScene = scene as? UIWindowScene else { continue }
+      for window in windowScene.windows {
+        for web in webViews(in: window)
+        where web.url?.absoluteString.contains(match) == true {
+          switchOff(web)
+        }
+      }
+    }
+  }
+
+  private static func switchOff(_ web: UIView) {
+    var view: UIView? = web
+    while let current = view {
+      // Flutter's own view is its view controller's root view: never off.
+      if current.next is UIViewController || current is UIWindow { break }
+      if current.isUserInteractionEnabled {
+        current.isUserInteractionEnabled = false
+        off.add(current)
+      }
+      view = current.superview
+    }
+  }
+
+  private static func restore() {
+    timer?.invalidate()
+    timer = nil
+    match = nil
+    for view in off.allObjects { view.isUserInteractionEnabled = true }
+    off.removeAllObjects()
+  }
+
+  private static func webViews(in view: UIView) -> [WKWebView] {
+    if let web = view as? WKWebView { return [web] }
+    return view.subviews.flatMap { webViews(in: $0) }
   }
 }
 

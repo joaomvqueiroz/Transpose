@@ -632,6 +632,10 @@ abstract class YouTubeBrowserSession extends ChangeNotifier {
   }
 }
 
+/// iPhone: switches touches off on the WebKit view of the app's mini player
+/// (AppDelegate.swift, TransponoWebTouch).
+const MethodChannel _webTouch = MethodChannel('transpono/web_touch');
+
 Uri _youtubeVideoUri(String videoId) {
   if (!RegExp(r'^[A-Za-z0-9_-]{11}$').hasMatch(videoId)) {
     throw ArgumentError.value(videoId, 'videoId', 'Invalid YouTube video ID');
@@ -1430,8 +1434,25 @@ class WebViewYouTubeSession extends YouTubeBrowserSession {
     // Flutter's size once it takes touches.
     if (!visible) pageSizeKept.value = false;
     await super.setAppMiniSurface(visible);
+    if (!changed || _disposed) return;
     final GeckoWebViewController? gecko = _gecko;
-    if (!changed || gecko == null || _disposed) return;
+    if (gecko == null) {
+      // Safari's engine (the iPhone build without Gecko): the same touch
+      // problem, solved in the app's native code. The view is found by the
+      // video it shows: the browse page never stays on a /watch page.
+      final String videoId = media.videoId;
+      if (defaultTargetPlatform == TargetPlatform.iOS && videoId.isNotEmpty) {
+        try {
+          await _webTouch.invokeMethod<void>('setTouchable', <String, Object>{
+            'match': 'v=$videoId',
+            'touchable': !visible,
+          });
+        } on Object {
+          // Older app builds without the channel: touches stay as they were.
+        }
+      }
+      return;
+    }
     try {
       // Not touchable also freezes the native view's size (see the plugin).
       await gecko.setTouchable(!visible);
