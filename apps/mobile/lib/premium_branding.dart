@@ -189,7 +189,9 @@ class _TransponoLaunchGateState extends State<TransponoLaunchGate> {
   }
 }
 
-/// Code-native rendering of Abertura/stitch_animated_image_loader/code.html.
+/// The opening artwork (assets/branding/transpono_abertura.jpg): the picture
+/// stays still and only the loading bar moves. The bar was taken out of the
+/// picture and is drawn here, at its place in the picture, filling up.
 /// The splash needs no network fonts, scripts, or WebView to appear.
 class TransponoLaunchArtwork extends StatefulWidget {
   const TransponoLaunchArtwork({super.key});
@@ -200,235 +202,132 @@ class TransponoLaunchArtwork extends StatefulWidget {
 
 class _TransponoLaunchArtworkState extends State<TransponoLaunchArtwork>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _motion = AnimationController(
+  // About as long as the gate keeps the artwork up (3 s at least).
+  late final AnimationController _fill = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 3600),
-  )..repeat();
+    duration: const Duration(milliseconds: 3000),
+  )..forward();
 
   @override
   void dispose() {
-    _motion.dispose();
+    _fill.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
-    if (reducedMotion && _motion.isAnimating) _motion.stop();
+    if (reducedMotion && _fill.isAnimating) _fill.value = 1;
     return ColoredBox(
       color: Colors.black,
-      child: SafeArea(
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: CustomPaint(
-                painter: _LaunchAtmospherePainter(
-                  animation: _motion,
-                  reducedMotion: reducedMotion,
-                ),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(
+            _LaunchBarPainter.asset,
+            key: const Key('launchArtwork'),
+            fit: BoxFit.cover,
+            gaplessPlayback: true,
+          ),
+          AnimatedBuilder(
+            animation: _fill,
+            builder: (context, _) => CustomPaint(
+              key: const Key('launchProgress'),
+              painter: _LaunchBarPainter(
+                progress: Curves.easeInOutCubic.transform(_fill.value),
               ),
+              child: const SizedBox.expand(),
             ),
-            Column(
-              children: [
-                Expanded(
-                  child: Center(
-                    child: Transform.translate(
-                      offset: const Offset(0, -8),
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            CustomPaint(
-                              key: const Key('launchChromeBars'),
-                              painter: _ChromeBarsPainter(
-                                animation: _motion,
-                                reducedMotion: reducedMotion,
-                              ),
-                              size: const Size(210, 228),
-                            ),
-                            const SizedBox(height: 32),
-                            Semantics(
-                              label: 'Transpono.',
-                              child: CustomPaint(
-                                key: const Key('launchTransponoTitle'),
-                                size: const Size(300, 54),
-                                painter: _LaunchLetteringPainter(
-                                  text: 'Transpono.',
-                                  fontSize: 44,
-                                  weight: FontWeight.w900,
-                                  letterSpacing: -2.2,
-                                  animation: _motion,
-                                  metallic: true,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            CustomPaint(
-                              key: Key('launchTagline'),
-                              size: Size(300, 18),
-                              painter: _LaunchLetteringPainter(
-                                text: 'ESTÚDIO HARMÔNICO & CIFRAS',
-                                fontSize: 10,
-                                weight: FontWeight.w400,
-                                letterSpacing: 3.5,
-                                color: Color(0xFFB8B8BC),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(40, 0, 40, 78),
-                  child: Column(
-                    children: [
-                      AnimatedBuilder(
-                        animation: _motion,
-                        builder: (context, _) => SizedBox(
-                          key: const Key('launchProgress'),
-                          height: 12,
-                          child: CustomPaint(
-                            painter: _LaunchProgressPainter(
-                              progress: reducedMotion ? .7 : _motion.value,
-                            ),
-                            child: const SizedBox.expand(),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 13),
-                      CustomPaint(
-                        key: const Key('launchStatus'),
-                        size: const Size(300, 16),
-                        painter: _LaunchLetteringPainter(
-                          text: 'SINCRONIZANDO TIMBRES...',
-                          fontSize: 9,
-                          weight: FontWeight.w500,
-                          letterSpacing: 2.2,
-                          color: Color(0xFF55555B),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// CustomPaint avoids Flutter's optional debug baseline guides being drawn
-/// through the launch lettering on development devices.
-class _LaunchLetteringPainter extends CustomPainter {
-  _LaunchLetteringPainter({
-    required this.text,
-    required this.fontSize,
-    required this.weight,
-    required this.letterSpacing,
-    this.color = Colors.white,
-    this.animation,
-    this.metallic = false,
-  }) : super(repaint: animation);
-
-  final String text;
-  final double fontSize;
-  final FontWeight weight;
-  final double letterSpacing;
-  final Color color;
-  final Animation<double>? animation;
-  final bool metallic;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final foreground = Paint()..color = color;
-    if (metallic) {
-      final phase = animation?.value ?? 0;
-      foreground.shader = LinearGradient(
-        begin: Alignment(-1 + phase * 1.4, -1),
-        end: Alignment(1 + phase * 1.4, 1),
-        colors: const [
-          Color(0xFFF9FAFB),
-          Color(0xFFCDD2DA),
-          Color(0xFF94A3B8),
-          Color(0xFFF8FAFC),
+          ),
         ],
-      ).createShader(Offset.zero & size);
-    }
-    final painter = TextPainter(
-      text: TextSpan(
-        text: text,
-        style: TextStyle(
-          foreground: foreground,
-          fontSize: fontSize,
-          fontWeight: weight,
-          letterSpacing: letterSpacing,
-          height: 1.1,
-        ),
-      ),
-      textDirection: TextDirection.ltr,
-      maxLines: 1,
-    )..layout(maxWidth: size.width);
-    painter.paint(
-      canvas,
-      Offset(
-        (size.width - painter.width) / 2,
-        (size.height - painter.height) / 2,
       ),
     );
   }
-
-  @override
-  bool shouldRepaint(covariant _LaunchLetteringPainter oldDelegate) =>
-      text != oldDelegate.text || color != oldDelegate.color;
 }
 
-class _LaunchAtmospherePainter extends CustomPainter {
-  _LaunchAtmospherePainter({
-    required this.animation,
-    required this.reducedMotion,
-  }) : super(repaint: animation);
+/// The loading bar, placed where it was in the picture (941 × 1672,
+/// scaled like BoxFit.cover): a dark track with a glowing outline, filled
+/// cyan to violet.
+class _LaunchBarPainter extends CustomPainter {
+  const _LaunchBarPainter({required this.progress});
 
-  final Animation<double> animation;
-  final bool reducedMotion;
+  static const String asset = 'assets/branding/transpono_abertura.jpg';
+  static const Size picture = Size(941, 1672);
+  static const Rect bar = Rect.fromLTRB(216, 1127, 722, 1165);
+
+  final double progress;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height * .42);
-    canvas.drawCircle(
-      center,
-      math.min(size.width * .65, 320),
-      Paint()
-        ..shader = RadialGradient(
-          colors: const [
-            Color(0x144E5666),
-            Color(0x080E1117),
-            Colors.transparent,
-          ],
-        ).createShader(Rect.fromCircle(center: center, radius: 320)),
+    final double scale = math.max(
+      size.width / picture.width,
+      size.height / picture.height,
     );
-    for (var i = 0; i < 28; i++) {
-      final x = ((i * 73 + 17) % 101) / 101 * size.width;
-      final baseY = ((i * 47 + 31) % 103) / 103;
-      final drift = reducedMotion
-          ? 0.0
-          : animation.value * (.02 + i % 3 * .008);
-      final y = ((baseY - drift + 1) % 1) * size.height;
-      canvas.drawCircle(
-        Offset(x, y),
-        .3 + i % 4 * .19,
-        Paint()..color = Color.fromRGBO(235, 240, 250, .05 + i % 5 * .018),
-      );
-    }
+    final Offset origin = Offset(
+      (size.width - picture.width * scale) / 2,
+      (size.height - picture.height * scale) / 2,
+    );
+    final Rect track = Rect.fromLTRB(
+      origin.dx + bar.left * scale,
+      origin.dy + bar.top * scale,
+      origin.dx + bar.right * scale,
+      origin.dy + bar.bottom * scale,
+    );
+    final Radius round = Radius.circular(track.height / 2);
+    final RRect trackShape = RRect.fromRectAndRadius(track, round);
+    final Shader along = const LinearGradient(
+      colors: [
+        Color(0xFF09F1FD),
+        Color(0xFF0096FE),
+        Color(0xFF484FFC),
+        Color(0xFF7137FE),
+        Color(0xFF9B2BFF),
+      ],
+      stops: [0, .28, .5, .74, 1],
+    ).createShader(track);
+
+    // Track: dark inside, thin glowing outline.
+    canvas.drawRRect(trackShape, Paint()..color = const Color(0xFF0E0158));
+    canvas.drawRRect(
+      trackShape,
+      Paint()
+        ..shader = along
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.6 * scale
+        ..maskFilter = MaskFilter.blur(BlurStyle.solid, 2 * scale),
+    );
+
+    final double width = track.width * progress.clamp(0.0, 1.0);
+    if (width < track.height * .3) return;
+    final RRect fillShape = RRect.fromRectAndRadius(
+      Rect.fromLTWH(track.left, track.top, math.max(width, track.height), track.height),
+      round,
+    );
+    canvas.save();
+    canvas.clipRect(Rect.fromLTWH(track.left - 20 * scale, track.top - 20 * scale,
+        width + 40 * scale, track.height + 40 * scale));
+    // Glow around the filled part.
+    canvas.drawRRect(
+      fillShape,
+      Paint()
+        ..shader = along
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, 9 * scale),
+    );
+    canvas.drawRRect(fillShape, Paint()..shader = along);
+    // Light rim along the top and bottom, as in the picture.
+    canvas.drawRRect(
+      fillShape.deflate(1.2 * scale),
+      Paint()
+        ..color = const Color(0xA6E8F8FF)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.4 * scale,
+    );
+    canvas.restore();
   }
 
   @override
-  bool shouldRepaint(covariant _LaunchAtmospherePainter oldDelegate) =>
-      oldDelegate.reducedMotion != reducedMotion;
+  bool shouldRepaint(covariant _LaunchBarPainter oldDelegate) =>
+      oldDelegate.progress != progress;
 }
 
 class _ChromeBarsPainter extends CustomPainter {
@@ -495,46 +394,4 @@ class _ChromeBarsPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _ChromeBarsPainter oldDelegate) =>
       oldDelegate.reducedMotion != reducedMotion;
-}
-
-class _LaunchProgressPainter extends CustomPainter {
-  const _LaunchProgressPainter({required this.progress});
-
-  final double progress;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final y = size.height / 2;
-    final track = RRect.fromRectAndRadius(
-      Rect.fromLTWH(0, y - 1, size.width, 2),
-      const Radius.circular(2),
-    );
-    canvas.drawRRect(track, Paint()..color = const Color(0xFF343438));
-    final fraction = progress < .5
-        ? progress / .5 * .72
-        : .72 + (progress - .5) / .5 * .28;
-    final end = size.width * fraction;
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(0, y - 1, end, 2),
-        const Radius.circular(2),
-      ),
-      Paint()
-        ..shader = const LinearGradient(
-          colors: [Color(0xFF66666B), Color(0xFFD6D6DA), Colors.white],
-        ).createShader(Rect.fromLTWH(0, y - 1, math.max(end, 1), 2)),
-    );
-    canvas.drawCircle(
-      Offset(end, y),
-      8,
-      Paint()
-        ..color = const Color(0xCCFFFFFF)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 11),
-    );
-    canvas.drawCircle(Offset(end, y), 3.5, Paint()..color = Colors.white);
-  }
-
-  @override
-  bool shouldRepaint(covariant _LaunchProgressPainter oldDelegate) =>
-      progress != oldDelegate.progress;
 }

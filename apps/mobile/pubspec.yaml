@@ -53,6 +53,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/qa_tone.wav
+    - assets/branding/transpono_abertura.jpg
     - assets/piano/
     - assets/chords/
     - assets/vocal/

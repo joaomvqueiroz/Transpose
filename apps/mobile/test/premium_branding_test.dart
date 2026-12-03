@@ -51,15 +51,13 @@ void main() {
       ),
     );
 
-    expect(find.byKey(const Key('launchChromeBars')), findsOneWidget);
-    expect(find.byKey(const Key('launchTransponoTitle')), findsOneWidget);
+    expect(find.byKey(const Key('launchArtwork')), findsOneWidget);
     expect(find.byKey(const Key('launchProgress')), findsOneWidget);
-    expect(find.byKey(const Key('launchStatus')), findsOneWidget);
     expect(find.text('Player'), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 3100));
     await tester.pump(const Duration(milliseconds: 350));
-    expect(find.byKey(const Key('launchTransponoTitle')), findsNothing);
+    expect(find.byKey(const Key('launchArtwork')), findsNothing);
     expect(find.text('Player'), findsOneWidget);
   });
 
@@ -91,8 +89,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(const MaterialApp(home: TransponoLaunchArtwork()));
-    expect(find.byKey(const Key('launchChromeBars')), findsOneWidget);
-    expect(find.byKey(const Key('launchTransponoTitle')), findsOneWidget);
+    expect(find.byKey(const Key('launchArtwork')), findsOneWidget);
     expect(find.byKey(const Key('launchProgress')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
