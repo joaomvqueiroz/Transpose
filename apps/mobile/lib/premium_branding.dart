@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:video_player/video_player.dart';
 
 /// Scalable wordmark: the lettering remains sharp at every screen density.
 class TransponoWordmark extends StatelessWidget {
@@ -109,19 +110,22 @@ class _TransponoLaunchGateState extends State<TransponoLaunchGate> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       if (widget.deferChild) {
-        _homeTimer = Timer(const Duration(milliseconds: 3300), () {
-          if (!mounted) return;
-          setState(() => _showChild = true);
-          WidgetsBinding.instance.addPostFrameCallback((_) {
+        _homeTimer = Timer(
+          transponoLaunchLength + const Duration(milliseconds: 300),
+          () {
             if (!mounted) return;
-            _revealTimer = Timer(const Duration(milliseconds: 700), () {
-              if (mounted) setState(() => _visible = false);
+            setState(() => _showChild = true);
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (!mounted) return;
+              _revealTimer = Timer(const Duration(milliseconds: 700), () {
+                if (mounted) setState(() => _visible = false);
+              });
             });
-          });
-        });
+          },
+        );
         return;
       }
-      _revealTimer = Timer(const Duration(milliseconds: 3000), () {
+      _revealTimer = Timer(transponoLaunchLength, () {
         _minimumElapsed = true;
         _tryReveal();
       });
@@ -189,145 +193,90 @@ class _TransponoLaunchGateState extends State<TransponoLaunchGate> {
   }
 }
 
-/// The opening artwork (assets/branding/transpono_abertura.jpg): the picture
-/// stays still and only the loading bar moves. The bar was taken out of the
-/// picture and is drawn here, at its place in the picture, filling up.
-/// The splash needs no network fonts, scripts, or WebView to appear.
+/// How long the opening video lasts: the splash stays up at least this long,
+/// so the bar in the video gets to fill.
+const Duration transponoLaunchLength = Duration(milliseconds: 6000);
+
+/// The opening video (assets/branding/transpono_abertura.mp4, 6 s, without
+/// sound). Its first frame (transpono_abertura.jpg) shows until the video
+/// starts, and stays if the video cannot play or motion is reduced. At the
+/// end the video holds its last frame. The splash needs no network fonts,
+/// scripts, or WebView.
 class TransponoLaunchArtwork extends StatefulWidget {
   const TransponoLaunchArtwork({super.key});
+
+  static const String video = 'assets/branding/transpono_abertura.mp4';
+  static const String poster = 'assets/branding/transpono_abertura.jpg';
 
   @override
   State<TransponoLaunchArtwork> createState() => _TransponoLaunchArtworkState();
 }
 
-class _TransponoLaunchArtworkState extends State<TransponoLaunchArtwork>
-    with SingleTickerProviderStateMixin {
-  // About as long as the gate keeps the artwork up (3 s at least).
-  late final AnimationController _fill = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 3000),
-  )..forward();
+class _TransponoLaunchArtworkState extends State<TransponoLaunchArtwork> {
+  VideoPlayerController? _video;
+  bool _playing = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_video != null || MediaQuery.disableAnimationsOf(context)) return;
+    // mixWithOthers: opening the app does not stop music already playing
+    // in another app.
+    final video = VideoPlayerController.asset(
+      TransponoLaunchArtwork.video,
+      videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
+    );
+    _video = video;
+    unawaited(_start(video));
+  }
+
+  Future<void> _start(VideoPlayerController video) async {
+    try {
+      await video.initialize();
+      await video.setVolume(0);
+      if (!mounted) return;
+      await video.play();
+      if (mounted) setState(() => _playing = true);
+    } on Object {
+      // No video (tests, an old device): the first frame stays.
+    }
+  }
 
   @override
   void dispose() {
-    _fill.dispose();
+    _video?.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final reducedMotion = MediaQuery.disableAnimationsOf(context);
-    if (reducedMotion && _fill.isAnimating) _fill.value = 1;
+    final VideoPlayerController? video = _video;
     return ColoredBox(
       color: Colors.black,
       child: Stack(
         fit: StackFit.expand,
         children: [
           Image.asset(
-            _LaunchBarPainter.asset,
+            TransponoLaunchArtwork.poster,
             key: const Key('launchArtwork'),
             fit: BoxFit.cover,
             gaplessPlayback: true,
           ),
-          AnimatedBuilder(
-            animation: _fill,
-            builder: (context, _) => CustomPaint(
-              key: const Key('launchProgress'),
-              painter: _LaunchBarPainter(
-                progress: Curves.easeInOutCubic.transform(_fill.value),
+          if (video != null && _playing)
+            FittedBox(
+              key: const Key('launchVideo'),
+              fit: BoxFit.cover,
+              clipBehavior: Clip.hardEdge,
+              child: SizedBox(
+                width: video.value.size.width,
+                height: video.value.size.height,
+                child: VideoPlayer(video),
               ),
-              child: const SizedBox.expand(),
             ),
-          ),
         ],
       ),
     );
   }
-}
-
-/// The loading bar, placed where it was in the picture (941 × 1672,
-/// scaled like BoxFit.cover): a dark track with a glowing outline, filled
-/// cyan to violet.
-class _LaunchBarPainter extends CustomPainter {
-  const _LaunchBarPainter({required this.progress});
-
-  static const String asset = 'assets/branding/transpono_abertura.jpg';
-  static const Size picture = Size(941, 1672);
-  static const Rect bar = Rect.fromLTRB(216, 1127, 722, 1165);
-
-  final double progress;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final double scale = math.max(
-      size.width / picture.width,
-      size.height / picture.height,
-    );
-    final Offset origin = Offset(
-      (size.width - picture.width * scale) / 2,
-      (size.height - picture.height * scale) / 2,
-    );
-    final Rect track = Rect.fromLTRB(
-      origin.dx + bar.left * scale,
-      origin.dy + bar.top * scale,
-      origin.dx + bar.right * scale,
-      origin.dy + bar.bottom * scale,
-    );
-    final Radius round = Radius.circular(track.height / 2);
-    final RRect trackShape = RRect.fromRectAndRadius(track, round);
-    final Shader along = const LinearGradient(
-      colors: [
-        Color(0xFF09F1FD),
-        Color(0xFF0096FE),
-        Color(0xFF484FFC),
-        Color(0xFF7137FE),
-        Color(0xFF9B2BFF),
-      ],
-      stops: [0, .28, .5, .74, 1],
-    ).createShader(track);
-
-    // Track: dark inside, thin glowing outline.
-    canvas.drawRRect(trackShape, Paint()..color = const Color(0xFF0E0158));
-    canvas.drawRRect(
-      trackShape,
-      Paint()
-        ..shader = along
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.6 * scale
-        ..maskFilter = MaskFilter.blur(BlurStyle.solid, 2 * scale),
-    );
-
-    final double width = track.width * progress.clamp(0.0, 1.0);
-    if (width < track.height * .3) return;
-    final RRect fillShape = RRect.fromRectAndRadius(
-      Rect.fromLTWH(track.left, track.top, math.max(width, track.height), track.height),
-      round,
-    );
-    canvas.save();
-    canvas.clipRect(Rect.fromLTWH(track.left - 20 * scale, track.top - 20 * scale,
-        width + 40 * scale, track.height + 40 * scale));
-    // Glow around the filled part.
-    canvas.drawRRect(
-      fillShape,
-      Paint()
-        ..shader = along
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, 9 * scale),
-    );
-    canvas.drawRRect(fillShape, Paint()..shader = along);
-    // Light rim along the top and bottom, as in the picture.
-    canvas.drawRRect(
-      fillShape.deflate(1.2 * scale),
-      Paint()
-        ..color = const Color(0xA6E8F8FF)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.4 * scale,
-    );
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(covariant _LaunchBarPainter oldDelegate) =>
-      oldDelegate.progress != progress;
 }
 
 class _ChromeBarsPainter extends CustomPainter {
