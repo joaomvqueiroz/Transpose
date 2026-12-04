@@ -25,14 +25,15 @@ void main() {
     expect(find.textContaining('studio:'), findsNothing);
   });
 
-  testWidgets('the app opens straight in the last source used', (tester) async {
+  testWidgets('the app always opens on the choices', (tester) async {
     await SharedPreferencesAsync().setString(
       'transpono.lastSource',
       ListeningSource.soundCloud.name,
     );
     await tester.pumpWidget(_app());
     await tester.pumpAndSettle();
-    expect(find.text('studio:m.soundcloud.com'), findsOneWidget);
+    expect(find.textContaining('studio:'), findsNothing);
+    expect(find.byKey(const Key('pickSoundCloud')), findsOneWidget);
   });
 
   testWidgets('choosing a source remembers it', (tester) async {
@@ -63,9 +64,9 @@ void main() {
       expect(find.byType(TransponoChoiceBackdrop), findsOneWidget);
       final videoHeight = screen.width > screen.height
           ? screen.height
-          : screen.height.clamp(screen.width * 1920 / 1080, double.infinity);
+          : screen.height.clamp(screen.width * 2340 / 1080, double.infinity);
       // Under the "Onde queres ouvir?" the video draws.
-      final choicesTop = videoHeight * .3562;
+      final choicesTop = videoHeight * .3820;
       for (final key in const [
         'pickYouTube',
         'pickYouTubeMusic',

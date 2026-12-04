@@ -102,6 +102,43 @@ void main() {
     },
   );
 
+  testWidgets('escolher um vídeo abre-o com os ajustes já abertos', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1179, 2556);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final browse = _BrowseSession();
+    final player = _InteractivePlayerSession();
+    await tester.pumpWidget(
+      StudioVisualApp(
+        openSearchWhenEmpty: true,
+        youtubeSessionFactory: () => player,
+        browseSessionFactory: () => browse,
+      ),
+    );
+    await tester.pumpAndSettle();
+    browse.onOpenRequest!(
+      Uri.https('m.youtube.com', '/watch', {'v': 'abcdefghijk'}),
+    );
+    await tester.pumpAndSettle();
+    player.state = const YouTubeMediaState(
+      videoId: 'abcdefghijk',
+      title: 'Música',
+      hasVideo: true,
+      playing: true,
+      duration: 200,
+    );
+    player.notifyListeners();
+    await tester.pumpAndSettle();
+    // The adjustments' tabs are up.
+    expect(find.byKey(const Key('unifiedSectionchords')), findsOneWidget);
+    // Back closes them first, then shrinks the video back to the search.
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('unifiedSectionchords')), findsNothing);
+  });
+
   testWidgets(
     'duas páginas: escolher outra vez o vídeo que já toca não o recomeça',
     (tester) async {
@@ -173,6 +210,9 @@ void main() {
       await tester.pumpAndSettle();
       // Still loading: no video reported yet.
       expect(find.text('Página de pesquisa'), findsNothing);
+      // The first back closes the adjustments the video opened with.
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.text('Página de pesquisa'), findsOneWidget);
@@ -620,9 +660,7 @@ void main() {
     testWidgets('desaparece sozinha ao fim dos seus 8 segundos', (
       tester,
     ) async {
-      await tester.runAsync(
-        () => LastSong().remember(song, 'm.youtube.com'),
-      );
+      await tester.runAsync(() => LastSong().remember(song, 'm.youtube.com'));
       await tester.pumpWidget(studio(const Key('a')));
       await tester.pump(const Duration(seconds: 5));
       await tester.runAsync(() => Future<void>.delayed(Duration.zero));
@@ -635,9 +673,7 @@ void main() {
     });
 
     testWidgets('sai com o estúdio (outra fonte escolhida)', (tester) async {
-      await tester.runAsync(
-        () => LastSong().remember(song, 'm.youtube.com'),
-      );
+      await tester.runAsync(() => LastSong().remember(song, 'm.youtube.com'));
       await tester.pumpWidget(studio(const Key('a')));
       await tester.pump(const Duration(seconds: 5));
       await tester.runAsync(() => Future<void>.delayed(Duration.zero));

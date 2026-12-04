@@ -460,6 +460,10 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
     }
   }
 
+  /// A video or song was just chosen: the adjustments it opens with stay
+  /// open while it loads.
+  bool _adjustmentsWithChosen = false;
+
   /// A video chosen in the browse page: play it full screen in the player.
   void _playChosen(Uri watch) {
     if (!mounted) return;
@@ -480,16 +484,29 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
     // The page that takes over starts at its top: nothing is hidden for a
     // scroll made on the other page.
     pageScrolledDown.value = false;
+    // A video or song just chosen opens with its adjustments up (except on
+    // Spotify, where they live under the song).
+    final bool openAdjustments = !studioSpotifySource;
+    _adjustmentsWithChosen = openAdjustments;
     setState(() {
       _browsing = false;
       _miniFull = false;
       _miniExpanding = false;
       _miniClosed = false;
-      _mainControlsExpanded = false;
+      _mainControlsExpanded = openAdjustments && !_spotifyScroll;
       _adjustmentsCoverVideo = false;
+      _closeCompact = false;
+      _sheetLow = false;
     });
     _syncPageRoles();
     unawaited(_player.playWatch(watch));
+    if (!openAdjustments) return;
+    if (_spotifyScroll) {
+      // YouTube Music: they come up from under the player.
+      unawaited(_pull.animateTo(1, curve: Curves.easeOutCubic));
+    } else if (player != null) {
+      unawaited(player.adjustmentsShown(true));
+    }
   }
 
   /// Landscape asked for with YouTube's fullscreen button (not by turning
@@ -907,7 +924,10 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
       _chordActive = false;
       _chordSearching = false;
       _stopChordAutoScroll();
-      _mainControlsExpanded = false;
+      // A video or song just chosen keeps the adjustments it opened with
+      // (see _playChosen) until it has loaded; any other change closes them.
+      if (!_adjustmentsWithChosen) _mainControlsExpanded = false;
+      if (_player.loaded) _adjustmentsWithChosen = false;
       _adjustmentsCoverVideo = false;
       _landscapeColumnsVisible = false;
       _seekPreviewMs = null;
@@ -1469,8 +1489,7 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
   void _sheetPointerUp(PointerEvent event) {
     if (event.pointer != _sheetFinger) return;
     final bool dragging = _sheetFromContent;
-    final double vy =
-        _sheetVelocity?.getVelocity().pixelsPerSecond.dy ?? 0;
+    final double vy = _sheetVelocity?.getVelocity().pixelsPerSecond.dy ?? 0;
     _sheetFinger = null;
     _sheetFromContent = false;
     _sheetVelocity = null;
@@ -3890,8 +3909,10 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
                                   // Lowered by the finger, they fade out
                                   // as they go (all there when up).
                                   child: Opacity(
-                                    opacity: ((_pull.value - .25) / .7)
-                                        .clamp(0.0, 1.0),
+                                    opacity: ((_pull.value - .25) / .7).clamp(
+                                      0.0,
+                                      1.0,
+                                    ),
                                     child: content,
                                   ),
                                 ),
@@ -4355,203 +4376,213 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
                       onPointerUp: _sheetPointerUp,
                       onPointerCancel: _sheetPointerUp,
                       child: ScrollConfiguration(
-                      // While the finger moves the sheet, its list holds
-                      // still.
-                      behavior: ScrollConfiguration.of(context).copyWith(
-                        physics: _sheetFromContent
-                            ? const NeverScrollableScrollPhysics()
-                            : null,
-                      ),
-                      child: NotificationListener<ScrollNotification>(
-                      // How far the adjustments are scrolled: their bar
-                      // goes up with them instead of staying put.
-                      onNotification: (note) {
-                        if (note.metrics.axis == Axis.vertical &&
-                            note.depth == 0) {
-                          _sheetListAtTop = note.metrics.pixels <=
-                              note.metrics.minScrollExtent + .5;
-                          _handleScroll.value = note.metrics.pixels.clamp(
-                            0.0,
-                            60.0,
-                          );
-                        }
-                        return false;
-                      },
-                      child: Stack(
-                        children: [
-                          Positioned.fill(
-                            child: ClipRRect(
-                              key: const Key('unifiedAdjustmentsBlurBounds'),
-                              // The chord tab leaves the page showing above its
-                              // own rounded backdrop: only the bottom is clipped.
-                              // Every tab has the tone tab's rounded top (the
-                              // tone tab draws its own, under the page's strip).
-                              borderRadius: sheet && chordPanel
-                                  ? const BorderRadius.vertical(
-                                      bottom: Radius.circular(34),
-                                    )
-                                  : !sheet &&
+                        // While the finger moves the sheet, its list holds
+                        // still.
+                        behavior: ScrollConfiguration.of(context).copyWith(
+                          physics: _sheetFromContent
+                              ? const NeverScrollableScrollPhysics()
+                              : null,
+                        ),
+                        child: NotificationListener<ScrollNotification>(
+                          // How far the adjustments are scrolled: their bar
+                          // goes up with them instead of staying put.
+                          onNotification: (note) {
+                            if (note.metrics.axis == Axis.vertical &&
+                                note.depth == 0) {
+                              _sheetListAtTop =
+                                  note.metrics.pixels <=
+                                  note.metrics.minScrollExtent + .5;
+                              _handleScroll.value = note.metrics.pixels.clamp(
+                                0.0,
+                                60.0,
+                              );
+                            }
+                            return false;
+                          },
+                          child: Stack(
+                            children: [
+                              Positioned.fill(
+                                child: ClipRRect(
+                                  key: const Key(
+                                    'unifiedAdjustmentsBlurBounds',
+                                  ),
+                                  // The chord tab leaves the page showing above its
+                                  // own rounded backdrop: only the bottom is clipped.
+                                  // Every tab has the tone tab's rounded top (the
+                                  // tone tab draws its own, under the page's strip).
+                                  borderRadius: sheet && chordPanel
+                                      ? const BorderRadius.vertical(
+                                          bottom: Radius.circular(34),
+                                        )
+                                      : !sheet &&
+                                            !chordPanel &&
+                                            !_adjustmentsCoverVideo &&
+                                            !landscapePlayer
+                                      ? const BorderRadius.vertical(
+                                          top: Radius.circular(34),
+                                        )
+                                      : sheetRadius,
+                                  child: BackdropFilter(
+                                    // Off where there is nothing to blur (the tone
+                                    // tab blurs its own backdrop): a zero blur
+                                    // here would hide the page from that one.
+                                    enabled:
                                         !chordPanel &&
-                                        !_adjustmentsCoverVideo &&
-                                        !landscapePlayer
-                                  ? const BorderRadius.vertical(
-                                      top: Radius.circular(34),
-                                    )
-                                  : sheetRadius,
-                              child: BackdropFilter(
-                                // Off where there is nothing to blur (the tone
-                                // tab blurs its own backdrop): a zero blur
-                                // here would hide the page from that one.
-                                enabled:
-                                    !chordPanel &&
-                                    !studioSpotifySkin &&
-                                    (sheet ||
-                                        widget.appearance.mode ==
-                                            StudioAppearanceMode.glass),
-                                filter: ImageFilter.blur(
-                                  sigmaX: sheet && !chordPanel
-                                      ? 22
-                                      : widget.appearance.mode ==
-                                                StudioAppearanceMode.glass &&
-                                            !chordPanel
-                                      ? 10
-                                      : 0,
-                                  sigmaY: sheet && !chordPanel
-                                      ? 22
-                                      : widget.appearance.mode ==
-                                                StudioAppearanceMode.glass &&
-                                            !chordPanel
-                                      ? 10
-                                      : 0,
-                                ),
-                                child: _adjustmentsCoverVideo
-                                    ? Material(
-                                        color: _background,
-                                        child: Column(
-                                          children: [
-                                            // Room for the bar above the
-                                            // transport, clear of it.
-                                            const SizedBox(height: 12),
-                                            _coveredVideoTransport(
-                                              box.maxHeight,
+                                        !studioSpotifySkin &&
+                                        (sheet ||
+                                            widget.appearance.mode ==
+                                                StudioAppearanceMode.glass),
+                                    filter: ImageFilter.blur(
+                                      sigmaX: sheet && !chordPanel
+                                          ? 22
+                                          : widget.appearance.mode ==
+                                                    StudioAppearanceMode
+                                                        .glass &&
+                                                !chordPanel
+                                          ? 10
+                                          : 0,
+                                      sigmaY: sheet && !chordPanel
+                                          ? 22
+                                          : widget.appearance.mode ==
+                                                    StudioAppearanceMode
+                                                        .glass &&
+                                                !chordPanel
+                                          ? 10
+                                          : 0,
+                                    ),
+                                    child: _adjustmentsCoverVideo
+                                        ? Material(
+                                            color: _background,
+                                            child: Column(
+                                              children: [
+                                                // Room for the bar above the
+                                                // transport, clear of it.
+                                                const SizedBox(height: 12),
+                                                _coveredVideoTransport(
+                                                  box.maxHeight,
+                                                ),
+                                                Expanded(
+                                                  child: _sectionContent(
+                                                    media,
+                                                    viewportHeight:
+                                                        box.maxHeight,
+                                                  ),
+                                                ),
+                                              ],
                                             ),
-                                            Expanded(
-                                              child: _sectionContent(
-                                                media,
-                                                viewportHeight: box.maxHeight,
+                                          )
+                                        : chordPanel
+                                        ? ClipRRect(
+                                            key: const Key(
+                                              'unifiedChordOverlay',
+                                            ),
+                                            borderRadius:
+                                                const BorderRadius.vertical(
+                                                  top: Radius.circular(26),
+                                                ),
+                                            child: _sectionContent(
+                                              media,
+                                              topGap: chordTopGap,
+                                              viewportHeight:
+                                                  box.maxHeight -
+                                                  shownTop -
+                                                  sheetBottom,
+                                            ),
+                                          )
+                                        : ColoredBox(
+                                            color: sheet
+                                                ? (light
+                                                      ? const Color(0xB8F4F7FB)
+                                                      : const Color(0x8C17191E))
+                                                : _background,
+                                            // Nothing scrolls under the grabber's
+                                            // band.
+                                            child: Padding(
+                                              padding: EdgeInsets.only(
+                                                top: sheet ? 14 : 0,
                                               ),
+                                              child: _sectionContent(media),
                                             ),
-                                          ],
-                                        ),
-                                      )
-                                    : chordPanel
-                                    ? ClipRRect(
-                                        key: const Key('unifiedChordOverlay'),
-                                        borderRadius:
-                                            const BorderRadius.vertical(
-                                              top: Radius.circular(26),
-                                            ),
-                                        child: _sectionContent(
-                                          media,
-                                          topGap: chordTopGap,
-                                          viewportHeight:
-                                              box.maxHeight -
-                                              shownTop -
-                                              sheetBottom,
-                                        ),
-                                      )
-                                    : ColoredBox(
-                                        color: sheet
-                                            ? (light
-                                                  ? const Color(0xB8F4F7FB)
-                                                  : const Color(0x8C17191E))
-                                            : _background,
-                                        // Nothing scrolls under the grabber's
-                                        // band.
-                                        child: Padding(
-                                          padding: EdgeInsets.only(
-                                            top: sheet ? 14 : 0,
                                           ),
-                                          child: _sectionContent(media),
+                                  ),
+                                ),
+                              ),
+                              if (!sheet)
+                                // The bar that raises, lowers or closes the
+                                // adjustments. Drawn over them: it moves nothing.
+                                Positioned(
+                                  top: chordPanel && !_adjustmentsCoverVideo
+                                      ? chordTopGap
+                                      : 0,
+                                  left: 0,
+                                  right: 0,
+                                  child: ValueListenableBuilder<double>(
+                                    valueListenable: _handleScroll,
+                                    builder: (context, scrolled, child) =>
+                                        Transform.translate(
+                                          offset: Offset(0, -scrolled),
+                                          child: Opacity(
+                                            opacity: (1 - scrolled / 30).clamp(
+                                              0,
+                                              1,
+                                            ),
+                                            child: child,
+                                          ),
+                                        ),
+                                    child: Center(
+                                      child: AdjustmentsHandle(
+                                        light: light,
+                                        onDragStart: _handleDragStart,
+                                        onDragUpdate: _handleDragUpdate,
+                                        onDragEnd: _handleDragEnd,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              if (sheet) ...[
+                                // The glass's light rim (in the chord tab, around
+                                // the backdrop that starts under the page's strip).
+                                Positioned.fill(
+                                  top: chordPanel ? chordTopGap : 0,
+                                  child: IgnorePointer(
+                                    child: DecoratedBox(
+                                      decoration: BoxDecoration(
+                                        borderRadius: sheetRadius,
+                                        border: Border.all(
+                                          color: light
+                                              ? const Color(0x33000000)
+                                              : const Color(0x38FFFFFF),
                                         ),
                                       ),
-                              ),
-                            ),
+                                    ),
+                                  ),
+                                ),
+                                // The bar of the floating sheet: always in sight,
+                                // and the sheet follows the finger on it (low,
+                                // medium, over the video; pulled down from low, it
+                                // closes).
+                                Positioned(
+                                  top: chordPanel ? chordTopGap : 0,
+                                  left: 0,
+                                  right: 0,
+                                  child: Center(
+                                    child: AdjustmentsHandle(
+                                      gestureKey: const Key(
+                                        'adjustmentsGrabber',
+                                      ),
+                                      alwaysVisible: true,
+                                      light: light,
+                                      onDragStart: _handleDragStart,
+                                      onDragUpdate: _handleDragUpdate,
+                                      onDragEnd: _handleDragEnd,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
                           ),
-                          if (!sheet)
-                            // The bar that raises, lowers or closes the
-                            // adjustments. Drawn over them: it moves nothing.
-                            Positioned(
-                              top: chordPanel && !_adjustmentsCoverVideo
-                                  ? chordTopGap
-                                  : 0,
-                              left: 0,
-                              right: 0,
-                              child: ValueListenableBuilder<double>(
-                                valueListenable: _handleScroll,
-                                builder: (context, scrolled, child) =>
-                                    Transform.translate(
-                                      offset: Offset(0, -scrolled),
-                                      child: Opacity(
-                                        opacity: (1 - scrolled / 30).clamp(
-                                          0,
-                                          1,
-                                        ),
-                                        child: child,
-                                      ),
-                                    ),
-                                child: Center(
-                                  child: AdjustmentsHandle(
-                                    light: light,
-                                    onDragStart: _handleDragStart,
-                                    onDragUpdate: _handleDragUpdate,
-                                    onDragEnd: _handleDragEnd,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          if (sheet) ...[
-                            // The glass's light rim (in the chord tab, around
-                            // the backdrop that starts under the page's strip).
-                            Positioned.fill(
-                              top: chordPanel ? chordTopGap : 0,
-                              child: IgnorePointer(
-                                child: DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    borderRadius: sheetRadius,
-                                    border: Border.all(
-                                      color: light
-                                          ? const Color(0x33000000)
-                                          : const Color(0x38FFFFFF),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            // The bar of the floating sheet: always in sight,
-                            // and the sheet follows the finger on it (low,
-                            // medium, over the video; pulled down from low, it
-                            // closes).
-                            Positioned(
-                              top: chordPanel ? chordTopGap : 0,
-                              left: 0,
-                              right: 0,
-                              child: Center(
-                                child: AdjustmentsHandle(
-                                  gestureKey: const Key('adjustmentsGrabber'),
-                                  alwaysVisible: true,
-                                  light: light,
-                                  onDragStart: _handleDragStart,
-                                  onDragUpdate: _handleDragUpdate,
-                                  onDragEnd: _handleDragEnd,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ],
+                        ),
                       ),
-                    ),
-                    ),
                     ),
                   ),
                 ),
@@ -6490,7 +6521,9 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
                             valueListenable: pageScrolledDown,
                             builder: (context, down, _) => down
                                 ? _roundAdjustmentsArrow(
-                                    key: const ValueKey('playerRoundArrowNoBar'),
+                                    key: const ValueKey(
+                                      'playerRoundArrowNoBar',
+                                    ),
                                   )
                                 : const SizedBox.shrink(),
                           ),

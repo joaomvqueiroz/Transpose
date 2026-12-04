@@ -201,7 +201,9 @@ class _TransponoLaunchGateState extends State<TransponoLaunchGate> {
 const Duration transponoLaunchLength = Duration(milliseconds: 10800);
 
 /// The opening video (assets/branding/transpono_abertura.mp4, 10.8 s,
-/// without sound). It ends on the choice screen ("Onde queres ouvir?"),
+/// without sound). Both branding videos are 1080×2340, an iPhone's shape:
+/// 1080×1920 artwork with its top and bottom edges drawn out, so covering
+/// the screen never crops the wordmark at the sides. It ends on the choice screen ("Onde queres ouvir?"),
 /// whose looping background is [TransponoChoiceBackdrop], so the reveal
 /// reads as one continuous shot. Its first frame (transpono_abertura.jpg)
 /// shows until the video starts, and stays if the video cannot play or
@@ -230,11 +232,11 @@ class TransponoChoiceBackdrop extends StatelessWidget {
   static const String poster = 'assets/branding/transpono_fundo_opcoes.jpg';
 
   /// The video's own size, used to line the choices up under the wordmark.
-  static const Size size = Size(1080, 1920);
+  static const Size size = Size(1080, 2340);
 
   /// Where, as a fraction of the video's height, the choices may start:
   /// just under the "Onde queres ouvir?" the video draws.
-  static const double choicesTop = .3562;
+  static const double choicesTop = .3820;
 
   final BoxFit fit;
 

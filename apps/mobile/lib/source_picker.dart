@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io' show Platform;
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -60,13 +59,9 @@ class _TransponoSourcePickerState extends State<TransponoSourcePicker> {
   late final SharedPreferencesAsync _preferences =
       widget.preferences ?? SharedPreferencesAsync();
 
-  /// Reading the last source: the start screen is not shown meanwhile.
-  bool _restoring = true;
-
   @override
   void initState() {
     super.initState();
-    unawaited(_openLastSource());
     widgetSourceRequest.addListener(_widgetSource);
     pageHomeRequests.addListener(_pageHome);
     spotifySignInRequests.addListener(_spotifySignIn);
@@ -97,30 +92,6 @@ class _TransponoSourcePickerState extends State<TransponoSourcePicker> {
     } finally {
       _spotifySigningIn = false;
     }
-  }
-
-  /// The app opens straight in the source used last time (the start screen
-  /// stays one tap away, on the Transpono icon). A home-screen widget
-  /// shortcut that already chose a source wins.
-  Future<void> _openLastSource() async {
-    ListeningSource? last;
-    try {
-      final String? name = await _preferences
-          .getString(_lastSourceKey)
-          .timeout(const Duration(seconds: 2));
-      last = ListeningSource.values.where((s) => s.name == name).firstOrNull;
-    } on Object {
-      last = null;
-    }
-    if (!mounted) return;
-    final bool untouched = _source == null && _generation == 0;
-    setState(() => _restoring = false);
-    if (last == null || !untouched) return;
-    // On iPhone a signed-out Spotify would open its sign-in at every start:
-    // there the start screen is shown instead.
-    if (Platform.isIOS && last == ListeningSource.spotify) return;
-    // Opened by itself: the Google sign-in offer is kept for a real tap.
-    _choose(last);
   }
 
   /// The start-screen icon the page draws in its top bar was tapped.
@@ -168,7 +139,6 @@ class _TransponoSourcePickerState extends State<TransponoSourcePicker> {
       );
     }
     setState(() {
-      _restoring = false;
       _source = source;
       _query = query;
       // A new studio (and player) for every choice; the old one is disposed.
@@ -194,9 +164,6 @@ class _TransponoSourcePickerState extends State<TransponoSourcePicker> {
   @override
   Widget build(BuildContext context) {
     final source = _source;
-    if (source == null && _restoring) {
-      return const ColoredBox(color: Colors.black);
-    }
     if (source == null) {
       return _PickerScreen(
         onYouTube: () => _chooseGoogle(ListeningSource.youtube),
