@@ -131,9 +131,12 @@ class _TransponoLaunchGateState extends State<TransponoLaunchGate> {
       });
       // A slow or blocked YouTube page must not trap the user on the splash.
       if (widget.revealWhen != null) {
-        _maximumWaitTimer = Timer(transponoLaunchLength + const Duration(seconds: 4), () {
-          if (mounted && _visible) setState(() => _visible = false);
-        });
+        _maximumWaitTimer = Timer(
+          transponoLaunchLength + const Duration(seconds: 4),
+          () {
+            if (mounted && _visible) setState(() => _visible = false);
+          },
+        );
       }
     });
   }
@@ -194,25 +197,84 @@ class _TransponoLaunchGateState extends State<TransponoLaunchGate> {
 }
 
 /// How long the opening video lasts: the splash stays up at least this long,
-/// so the bar in the video gets to fill.
-const Duration transponoLaunchLength = Duration(milliseconds: 12600);
+/// so the video reaches the choice screen it ends on.
+const Duration transponoLaunchLength = Duration(milliseconds: 19800);
 
-/// The opening video (assets/branding/transpono_abertura.mp4, 12.6 s, without
-/// sound). Its first frame (transpono_abertura.jpg) shows until the video
-/// starts, and stays if the video cannot play or motion is reduced. At the
-/// end the video holds its last frame. The splash needs no network fonts,
-/// scripts, or WebView.
-class TransponoLaunchArtwork extends StatefulWidget {
+/// The opening video (assets/branding/transpono_abertura.mp4, 19.8 s,
+/// without sound). It ends on the choice screen ("Onde queres ouvir?"),
+/// whose looping background is [TransponoChoiceBackdrop], so the reveal
+/// reads as one continuous shot. Its first frame (transpono_abertura.jpg)
+/// shows until the video starts, and stays if the video cannot play or
+/// motion is reduced. The splash needs no network fonts, scripts, or WebView.
+class TransponoLaunchArtwork extends StatelessWidget {
   const TransponoLaunchArtwork({super.key});
 
   static const String video = 'assets/branding/transpono_abertura.mp4';
   static const String poster = 'assets/branding/transpono_abertura.jpg';
 
   @override
-  State<TransponoLaunchArtwork> createState() => _TransponoLaunchArtworkState();
+  Widget build(BuildContext context) => const TransponoBrandVideo(
+    video: video,
+    poster: poster,
+    posterKey: Key('launchArtwork'),
+    videoKey: Key('launchVideo'),
+  );
 }
 
-class _TransponoLaunchArtworkState extends State<TransponoLaunchArtwork> {
+/// The choice screen's background: the character and the wordmark over a
+/// slow glow, looping without sound (transpono_fundo_opcoes.mp4, 6 s).
+class TransponoChoiceBackdrop extends StatelessWidget {
+  const TransponoChoiceBackdrop({super.key, this.fit = BoxFit.cover});
+
+  static const String video = 'assets/branding/transpono_fundo_opcoes.mp4';
+  static const String poster = 'assets/branding/transpono_fundo_opcoes.jpg';
+
+  /// The video's own size, used to line the choices up under the wordmark.
+  static const Size size = Size(1244, 2744);
+
+  /// Where, as a fraction of the video's height, the line under the
+  /// wordmark sits (the opening video puts "Onde queres ouvir?" there).
+  static const double promptTop = .3396;
+
+  final BoxFit fit;
+
+  @override
+  Widget build(BuildContext context) => TransponoBrandVideo(
+    video: video,
+    poster: poster,
+    looping: true,
+    fit: fit,
+    posterKey: const Key('choiceBackdrop'),
+    videoKey: const Key('choiceBackdropVideo'),
+  );
+}
+
+/// A full-bleed branding video without sound, top-aligned. Its poster (the
+/// first frame) shows until playback starts, and stays when the video cannot
+/// play (tests, an old device) or motion is reduced.
+class TransponoBrandVideo extends StatefulWidget {
+  const TransponoBrandVideo({
+    super.key,
+    required this.video,
+    required this.poster,
+    this.looping = false,
+    this.fit = BoxFit.cover,
+    this.posterKey,
+    this.videoKey,
+  });
+
+  final String video;
+  final String poster;
+  final bool looping;
+  final BoxFit fit;
+  final Key? posterKey;
+  final Key? videoKey;
+
+  @override
+  State<TransponoBrandVideo> createState() => _TransponoBrandVideoState();
+}
+
+class _TransponoBrandVideoState extends State<TransponoBrandVideo> {
   VideoPlayerController? _video;
   bool _playing = false;
 
@@ -223,7 +285,7 @@ class _TransponoLaunchArtworkState extends State<TransponoLaunchArtwork> {
     // mixWithOthers: opening the app does not stop music already playing
     // in another app.
     final video = VideoPlayerController.asset(
-      TransponoLaunchArtwork.video,
+      widget.video,
       videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
     );
     _video = video;
@@ -234,11 +296,12 @@ class _TransponoLaunchArtworkState extends State<TransponoLaunchArtwork> {
     try {
       await video.initialize();
       await video.setVolume(0);
+      await video.setLooping(widget.looping);
       if (!mounted) return;
       await video.play();
       if (mounted) setState(() => _playing = true);
     } on Object {
-      // No video (tests, an old device): the first frame stays.
+      // No video: the first frame stays.
     }
   }
 
@@ -252,20 +315,22 @@ class _TransponoLaunchArtworkState extends State<TransponoLaunchArtwork> {
   Widget build(BuildContext context) {
     final VideoPlayerController? video = _video;
     return ColoredBox(
-      color: Colors.black,
+      color: const Color(0xFF03030C),
       child: Stack(
         fit: StackFit.expand,
         children: [
           Image.asset(
-            TransponoLaunchArtwork.poster,
-            key: const Key('launchArtwork'),
-            fit: BoxFit.cover,
+            widget.poster,
+            key: widget.posterKey,
+            fit: widget.fit,
+            alignment: Alignment.topCenter,
             gaplessPlayback: true,
           ),
           if (video != null && _playing)
             FittedBox(
-              key: const Key('launchVideo'),
-              fit: BoxFit.cover,
+              key: widget.videoKey,
+              fit: widget.fit,
+              alignment: Alignment.topCenter,
               clipBehavior: Clip.hardEdge,
               child: SizedBox(
                 width: video.value.size.width,

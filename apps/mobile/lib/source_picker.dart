@@ -26,7 +26,7 @@ typedef StudioBuilder = Widget Function(
   Uri? home,
 );
 
-/// First screen: black, the Transpono symbol and two large choices.
+/// First screen: the looping Transpono background and the source choices.
 ///
 /// Both open the same studio. With YouTube everything works (pitch, EQ,
 /// effects, chords). With Spotify the studio looks the same, but Spotify's
@@ -508,96 +508,109 @@ class _PickerScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: Colors.black,
-    body: Stack(
-      children: [
-        const Positioned.fill(child: CustomPaint(painter: _GlowPainter())),
-        SafeArea(
-          child: LayoutBuilder(
-            builder: (context, box) {
-              final wide = box.maxWidth > box.maxHeight;
-              final tile = math.min(
-                // Two tiles plus their gap (2.14 tiles) fit inside the
-                // 24 px side padding on every phone width.
-                wide ? box.maxHeight * .46 : (box.maxWidth - 56) / 2.14,
-                230.0,
-              );
-              return Center(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 24,
-                    vertical: 24,
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      TransponoMark(height: wide ? 64 : 104),
-                      const SizedBox(height: 22),
-                      const TransponoWordmark(fontSize: 40),
-                      const SizedBox(height: 10),
-                      const Text(
-                        'Onde queres ouvir?',
-                        style: TextStyle(
-                          color: Color(0xFFB8B8BC),
-                          fontSize: 16,
-                          fontWeight: FontWeight.w500,
-                          letterSpacing: .4,
-                        ),
-                      ),
-                      SizedBox(height: wide ? 24 : 44),
-                      // Two per row on a phone held upright (the third is
-                      // centred below), all three in one row when wide.
-                      Wrap(
-                        alignment: WrapAlignment.center,
-                        spacing: tile * .14,
-                        runSpacing: tile * .14,
-                        children: [
-                          _SourceTile(
-                            key: const Key('pickYouTube'),
-                            size: tile,
-                            label: 'YouTube',
-                            caption: 'Tom, EQ e efeitos',
-                            logo: const _YouTubeLogo(),
-                            accent: const Color(0xFFFF0033),
-                            onPressed: onYouTube,
-                          ),
-                          _SourceTile(
-                            key: const Key('pickYouTubeMusic'),
-                            size: tile,
-                            label: 'YouTube Music',
-                            caption: 'Músicas com tom e EQ',
-                            logo: const _YouTubeMusicLogo(),
-                            accent: const Color(0xFFFF0033),
-                            onPressed: onYouTubeMusic,
-                          ),
-                          _SourceTile(
-                            key: const Key('pickSoundCloud'),
-                            size: tile,
-                            label: 'SoundCloud',
-                            caption: 'Covers com tom e EQ',
-                            logo: const _SoundCloudLogo(),
-                            accent: const Color(0xFFFF5500),
-                            onPressed: onSoundCloud,
-                          ),
-                          _SourceTile(
-                            key: const Key('pickSpotify'),
-                            size: tile,
-                            label: 'Spotify',
-                            caption: 'Ouvir e ver a cifra',
-                            logo: const _SpotifyLogo(),
-                            accent: const Color(0xFF1ED760),
-                            onPressed: onSpotify,
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            },
+    backgroundColor: const Color(0xFF03030C),
+    body: LayoutBuilder(
+      builder: (context, screen) {
+        final width = screen.maxWidth;
+        final height = screen.maxHeight;
+        final wide = width > height;
+        const video = TransponoChoiceBackdrop.size;
+        // Upright, the looping video covers the screen from the top, as the
+        // opening does, so the character and the wordmark stay where the
+        // opening left them. Wide, it fills the height and stays whole.
+        final videoHeight = wide
+            ? height
+            : math.max(height, width * video.height / video.width);
+        // "Onde queres ouvir?" sits where the opening video draws it.
+        final promptTop = videoHeight * TransponoChoiceBackdrop.promptTop;
+        final bottom = MediaQuery.paddingOf(context).bottom + 16;
+        final gap = wide ? 24.0 : 44.0;
+        final room = height - promptTop - 20 - gap - bottom;
+        final tile = math.max(
+          80.0,
+          math.min(
+            230.0,
+            wide
+                // All four in one row.
+                ? math.min(room, (width - 48) / 4.42)
+                // Two per row: two tiles plus their gap are 2.14 tiles.
+                : math.min((width - 56) / 2.14, room / 2.14),
           ),
-        ),
-      ],
+        );
+        return Stack(
+          children: [
+            Positioned.fill(
+              child: TransponoChoiceBackdrop(
+                fit: wide ? BoxFit.fitHeight : BoxFit.cover,
+              ),
+            ),
+            Positioned.fill(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(24, promptTop - 2, 24, bottom),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text(
+                      'Onde queres ouvir?',
+                      style: TextStyle(
+                        color: Color(0xFFB8B8BC),
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                        letterSpacing: .4,
+                        height: 1.25,
+                      ),
+                    ),
+                    SizedBox(height: gap),
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: tile * .14,
+                      runSpacing: tile * .14,
+                      children: [
+                        _SourceTile(
+                          key: const Key('pickYouTube'),
+                          size: tile,
+                          label: 'YouTube',
+                          caption: 'Tom, EQ e efeitos',
+                          logo: const _YouTubeLogo(),
+                          accent: const Color(0xFFFF0033),
+                          onPressed: onYouTube,
+                        ),
+                        _SourceTile(
+                          key: const Key('pickYouTubeMusic'),
+                          size: tile,
+                          label: 'YouTube Music',
+                          caption: 'Músicas com tom e EQ',
+                          logo: const _YouTubeMusicLogo(),
+                          accent: const Color(0xFFFF0033),
+                          onPressed: onYouTubeMusic,
+                        ),
+                        _SourceTile(
+                          key: const Key('pickSoundCloud'),
+                          size: tile,
+                          label: 'SoundCloud',
+                          caption: 'Covers com tom e EQ',
+                          logo: const _SoundCloudLogo(),
+                          accent: const Color(0xFFFF5500),
+                          onPressed: onSoundCloud,
+                        ),
+                        _SourceTile(
+                          key: const Key('pickSpotify'),
+                          size: tile,
+                          label: 'Spotify',
+                          caption: 'Ouvir e ver a cifra',
+                          logo: const _SpotifyLogo(),
+                          accent: const Color(0xFF1ED760),
+                          onPressed: onSpotify,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     ),
   );
 }
@@ -857,27 +870,6 @@ class _SpotifyLogoPainter extends CustomPainter {
         stroke,
       );
     }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-class _GlowPainter extends CustomPainter {
-  const _GlowPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height * .3);
-    final radius = math.max(size.width, size.height) * .55;
-    canvas.drawCircle(
-      center,
-      radius,
-      Paint()
-        ..shader = const RadialGradient(
-          colors: [Color(0x1A8E97A8), Color(0x080E1117), Colors.transparent],
-        ).createShader(Rect.fromCircle(center: center, radius: radius)),
-    );
   }
 
   @override
