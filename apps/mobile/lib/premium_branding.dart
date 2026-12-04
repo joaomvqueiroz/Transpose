@@ -131,7 +131,7 @@ class _TransponoLaunchGateState extends State<TransponoLaunchGate> {
       });
       // A slow or blocked YouTube page must not trap the user on the splash.
       if (widget.revealWhen != null) {
-        _maximumWaitTimer = Timer(const Duration(seconds: 10), () {
+        _maximumWaitTimer = Timer(transponoLaunchLength + const Duration(seconds: 4), () {
           if (mounted && _visible) setState(() => _visible = false);
         });
       }
@@ -195,9 +195,9 @@ class _TransponoLaunchGateState extends State<TransponoLaunchGate> {
 
 /// How long the opening video lasts: the splash stays up at least this long,
 /// so the bar in the video gets to fill.
-const Duration transponoLaunchLength = Duration(milliseconds: 6000);
+const Duration transponoLaunchLength = Duration(milliseconds: 12600);
 
-/// The opening video (assets/branding/transpono_abertura.mp4, 6 s, without
+/// The opening video (assets/branding/transpono_abertura.mp4, 12.6 s, without
 /// sound). Its first frame (transpono_abertura.jpg) shows until the video
 /// starts, and stays if the video cannot play or motion is reduced. At the
 /// end the video holds its last frame. The splash needs no network fonts,
