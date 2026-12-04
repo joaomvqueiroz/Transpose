@@ -521,11 +521,11 @@ class _PickerScreen extends StatelessWidget {
         final videoHeight = wide
             ? height
             : math.max(height, width * video.height / video.width);
-        // "Onde queres ouvir?" sits where the opening video draws it.
-        final promptTop = videoHeight * TransponoChoiceBackdrop.promptTop;
+        // The video draws "Onde queres ouvir?"; the choices start under it.
+        final choicesTop = videoHeight * TransponoChoiceBackdrop.choicesTop;
         final bottom = MediaQuery.paddingOf(context).bottom + 16;
-        final gap = wide ? 24.0 : 44.0;
-        final room = height - promptTop - 20 - gap - bottom;
+        final gap = wide ? 20.0 : 36.0;
+        final room = height - choicesTop - gap - bottom;
         final tile = math.max(
           80.0,
           math.min(
@@ -546,21 +546,17 @@ class _PickerScreen extends StatelessWidget {
             ),
             Positioned.fill(
               child: SingleChildScrollView(
-                padding: EdgeInsets.fromLTRB(24, promptTop - 2, 24, bottom),
+                padding: EdgeInsets.fromLTRB(24, choicesTop + gap, 24, bottom),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text(
-                      'Onde queres ouvir?',
-                      style: TextStyle(
-                        color: Color(0xFFB8B8BC),
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                        letterSpacing: .4,
-                        height: 1.25,
-                      ),
+                    // The question is part of the video; screen readers
+                    // still hear it.
+                    Semantics(
+                      header: true,
+                      label: 'Onde queres ouvir?',
+                      child: const SizedBox(width: 1, height: 1),
                     ),
-                    SizedBox(height: gap),
                     Wrap(
                       alignment: WrapAlignment.center,
                       spacing: tile * .14,

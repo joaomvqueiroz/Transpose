@@ -61,12 +61,11 @@ void main() {
       await tester.pumpAndSettle();
       final screen = size / 3;
       expect(find.byType(TransponoChoiceBackdrop), findsOneWidget);
-      // Where the opening video leaves "Onde queres ouvir?".
-      final prompt = tester.getRect(find.text('Onde queres ouvir?'));
       final videoHeight = screen.width > screen.height
           ? screen.height
-          : screen.height.clamp(screen.width * 2744 / 1244, double.infinity);
-      expect(prompt.top, closeTo(videoHeight * .3396, 4));
+          : screen.height.clamp(screen.width * 1920 / 1080, double.infinity);
+      // Under the "Onde queres ouvir?" the video draws.
+      final choicesTop = videoHeight * .3562;
       for (final key in const [
         'pickYouTube',
         'pickYouTubeMusic',
@@ -74,7 +73,7 @@ void main() {
         'pickSpotify',
       ]) {
         final tile = tester.getRect(find.byKey(Key(key)));
-        expect(tile.top, greaterThan(prompt.bottom));
+        expect(tile.top, greaterThan(choicesTop));
         expect(tile.bottom, lessThanOrEqualTo(screen.height));
         expect(tile.left, greaterThanOrEqualTo(0));
         expect(tile.right, lessThanOrEqualTo(screen.width));

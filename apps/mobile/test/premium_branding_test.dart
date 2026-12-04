@@ -16,7 +16,7 @@ void main() {
         ),
       ),
     );
-    await tester.pump(const Duration(milliseconds: 20000));
+    await tester.pump(const Duration(milliseconds: 11000));
     expect(find.byType(TransponoLaunchArtwork), findsOneWidget);
     ready.value = true;
     await tester.pump();
@@ -38,7 +38,7 @@ void main() {
         ),
       ),
     );
-    await tester.pump(const Duration(milliseconds: 23800));
+    await tester.pump(const Duration(milliseconds: 14800));
     await tester.pump(const Duration(milliseconds: 350));
     expect(find.byType(TransponoLaunchArtwork), findsNothing);
     expect(find.text('Player disponível'), findsOneWidget);
@@ -54,7 +54,7 @@ void main() {
     expect(find.byKey(const Key('launchArtwork')), findsOneWidget);
     expect(find.text('Player'), findsOneWidget);
 
-    await tester.pump(const Duration(milliseconds: 19900));
+    await tester.pump(const Duration(milliseconds: 10900));
     await tester.pump(const Duration(milliseconds: 350));
     expect(find.byKey(const Key('launchArtwork')), findsNothing);
     expect(find.text('Player'), findsOneWidget);
@@ -72,7 +72,7 @@ void main() {
     expect(find.byType(TransponoLaunchArtwork), findsOneWidget);
     expect(find.text('Navegador'), findsNothing);
 
-    await tester.pump(const Duration(milliseconds: 20100));
+    await tester.pump(const Duration(milliseconds: 11100));
     await tester.pump();
     expect(find.text('Navegador'), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 800));

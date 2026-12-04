@@ -198,9 +198,9 @@ class _TransponoLaunchGateState extends State<TransponoLaunchGate> {
 
 /// How long the opening video lasts: the splash stays up at least this long,
 /// so the video reaches the choice screen it ends on.
-const Duration transponoLaunchLength = Duration(milliseconds: 19800);
+const Duration transponoLaunchLength = Duration(milliseconds: 10800);
 
-/// The opening video (assets/branding/transpono_abertura.mp4, 19.8 s,
+/// The opening video (assets/branding/transpono_abertura.mp4, 10.8 s,
 /// without sound). It ends on the choice screen ("Onde queres ouvir?"),
 /// whose looping background is [TransponoChoiceBackdrop], so the reveal
 /// reads as one continuous shot. Its first frame (transpono_abertura.jpg)
@@ -221,8 +221,8 @@ class TransponoLaunchArtwork extends StatelessWidget {
   );
 }
 
-/// The choice screen's background: the character and the wordmark over a
-/// slow glow, looping without sound (transpono_fundo_opcoes.mp4, 6 s).
+/// The choice screen's background: the character, the wordmark and
+/// "Onde queres ouvir?" over a slow glow, looping without sound (transpono_fundo_opcoes.mp4, 6 s).
 class TransponoChoiceBackdrop extends StatelessWidget {
   const TransponoChoiceBackdrop({super.key, this.fit = BoxFit.cover});
 
@@ -230,11 +230,11 @@ class TransponoChoiceBackdrop extends StatelessWidget {
   static const String poster = 'assets/branding/transpono_fundo_opcoes.jpg';
 
   /// The video's own size, used to line the choices up under the wordmark.
-  static const Size size = Size(1244, 2744);
+  static const Size size = Size(1080, 1920);
 
-  /// Where, as a fraction of the video's height, the line under the
-  /// wordmark sits (the opening video puts "Onde queres ouvir?" there).
-  static const double promptTop = .3396;
+  /// Where, as a fraction of the video's height, the choices may start:
+  /// just under the "Onde queres ouvir?" the video draws.
+  static const double choicesTop = .3562;
 
   final BoxFit fit;
 
