@@ -2840,6 +2840,9 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
         children: [
           Positioned.fill(
             child: SafeArea(
+              // iPhone's glass bar floats over the page, which goes down to
+              // the edge of the screen behind it (as in the YouTube app).
+              bottom: !nativeGlassBar.value,
               child: _browserPage(
                 KeyedSubtree(
                   key: _browseKey,
@@ -3317,6 +3320,11 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
   Widget _browserPage(Widget media) {
     // Back and reload act on the page being browsed (two-page mode: _browse).
     final session = _browse ?? _player.youtube;
+    // With iPhone's glass bar the page reaches the edge of the screen: what
+    // the app draws at its bottom stays above the home indicator.
+    final double edge = nativeGlassBar.value && _twoPages
+        ? MediaQuery.viewPaddingOf(context).bottom
+        : 0;
     return Column(
       children: <Widget>[
         if (_browserOpenedFromPlayer)
@@ -3382,7 +3390,7 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
                     return Positioned(
                       left: 0,
                       right: 0,
-                      bottom: 8,
+                      bottom: 8 + edge,
                       child: _roundAdjustmentsArrow(
                         key: const ValueKey('browseRoundArrowNoBar'),
                       ),
@@ -3435,7 +3443,7 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
                     ? Positioned(
                         left: 0,
                         right: 0,
-                        bottom: 8,
+                        bottom: 8 + edge,
                         child: _roundAdjustmentsArrow(
                           key: const ValueKey('browseRoundArrowLoaded'),
                         ),
@@ -3443,7 +3451,7 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
                     : Positioned(
                         left: 0,
                         right: 0,
-                        bottom: 8,
+                        bottom: 8 + edge,
                         // Browsing without a video (home, search, YouTube Music,
                         // SoundCloud…): the same arrow on scrolling down as with a
                         // video open.
@@ -3523,7 +3531,7 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
             // iPhone's glass bar floats here: only its dark strip is kept.
             if (nativeGlassBar.value) {
               return Container(
-                height: 62,
+                height: 62 + edge,
                 color: bars!.dark ? const Color(0xFF0F0F0F) : Colors.white,
               );
             }
@@ -6329,10 +6337,21 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
           setState(() => _browsing = false);
         },
         child: Scaffold(
+          // The strip behind the clock wears the colour of the page's own
+          // top bar, so the two read as one (as in the YouTube app).
           body: _browsing
-              ? _twoPages
-                    ? _twoPageBrowse(media)
-                    : SafeArea(child: _browserPage(media))
+              ? ValueListenableBuilder<YouTubeBars?>(
+                  valueListenable: pageYouTubeBars,
+                  builder: (context, bars, page) => ColoredBox(
+                    color:
+                        (studioYouTubeSkin ? bars?.top : null) ??
+                        Theme.of(context).scaffoldBackgroundColor,
+                    child: page,
+                  ),
+                  child: _twoPages
+                      ? _twoPageBrowse(media)
+                      : SafeArea(child: _browserPage(media)),
+                )
               : SafeArea(
                   bottom: false,
                   child: Stack(

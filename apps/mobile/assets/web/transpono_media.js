@@ -1265,6 +1265,17 @@
         topAway,
         homeInPage,
         dark: document.documentElement.getAttribute('data-transpono-theme') !== 'light',
+        // The colour of the page's top bar: the app paints the strip behind
+        // the clock with it, so both read as one bar (as in the YouTube app).
+        top: (root => {
+          const light = root.getAttribute('data-transpono-theme') === 'light';
+          if (/^\/shorts(\/|$)/.test(window.location.pathname)) return 'rgb(0, 0, 0)';
+          if (!light && root.classList.contains('tp-library')) {
+            const own = root.style.getPropertyValue('--tp-bar-bg');
+            if (own) return own.trim();
+          }
+          return light ? 'rgb(255, 255, 255)' : 'rgb(15, 15, 15)';
+        })(document.documentElement),
       };
     } catch (_) {
       return null;

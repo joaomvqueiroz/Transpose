@@ -488,6 +488,7 @@ void main() {
         avatar: '',
         tab: '',
         dark: true,
+        top: null,
       );
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('visualMainAdjustments')), findsOneWidget);
@@ -508,6 +509,7 @@ void main() {
         avatar: '',
         tab: '',
         dark: true,
+        top: null,
       );
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('visualMainAdjustments')), findsNothing);
@@ -536,6 +538,7 @@ void main() {
         avatar: '',
         tab: '',
         dark: true,
+        top: null,
       );
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('barOpenAdjustments')), findsNothing);
@@ -558,6 +561,7 @@ void main() {
         avatar: '',
         tab: '',
         dark: true,
+        top: null,
       );
       await tester.pumpAndSettle();
 

@@ -28,7 +28,8 @@ final ValueNotifier<bool> pageUnmutePrompt = ValueNotifier<bool>(false);
 /// free slot's centre from the left (null: the middle of the page); [hidden]
 /// says both bars slid away because the page was scrolled down, and the app's
 /// buttons go with them; [topRight] from
-/// the right edge (the width taken by the site's own icons).
+/// the right edge (the width taken by the site's own icons); [top] is the
+/// colour of the site's top bar, worn by the strip behind the clock.
 typedef YouTubeBars = ({
   double? pivot,
   double? pivotX,
@@ -43,6 +44,7 @@ typedef YouTubeBars = ({
   String avatar,
   String tab,
   bool dark,
+  Color? top,
 });
 
 /// iPhone with the system's glass (iOS 26): the bottom bar is drawn natively
@@ -141,6 +143,7 @@ YouTubeBars? youTubeBarsFromState(Object? raw) {
       _ => 48,
     },
     dark: raw['dark'] != false,
+    top: pageColorFromState(raw['top']),
   );
 }
 
