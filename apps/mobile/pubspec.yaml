@@ -54,9 +54,8 @@ flutter:
   assets:
     - assets/qa_tone.wav
     - assets/branding/transpono_abertura.jpg
-    - assets/branding/transpono_abertura.mp4
+    - assets/branding/transpono_abertura_e_fundo.mp4
     - assets/branding/transpono_fundo_opcoes.jpg
-    - assets/branding/transpono_fundo_opcoes.mp4
     - assets/piano/
     - assets/chords/
     - assets/vocal/

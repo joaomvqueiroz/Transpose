@@ -200,35 +200,146 @@ class _TransponoLaunchGateState extends State<TransponoLaunchGate> {
 /// so the video reaches the choice screen it ends on.
 const Duration transponoLaunchLength = Duration(milliseconds: 10800);
 
-/// The opening video (assets/branding/transpono_abertura.mp4, 10.8 s,
-/// without sound). Both branding videos are 1080×2340, an iPhone's shape:
-/// 1080×1920 artwork with its top and bottom edges drawn out, so covering
-/// the screen never crops the wordmark at the sides. It ends on the choice screen ("Onde queres ouvir?"),
-/// whose looping background is [TransponoChoiceBackdrop], so the reveal
-/// reads as one continuous shot. Its first frame (transpono_abertura.jpg)
-/// shows until the video starts, and stays if the video cannot play or
-/// motion is reduced. The splash needs no network fonts, scripts, or WebView.
+/// The opening and the choice screen's background are one file
+/// (assets/branding/transpono_abertura_e_fundo.mp4, 1080×2340, 60 fps,
+/// without sound) and one player: the opening (0 to 10.8 s, starting on a
+/// close-up of the character's eye) plays once and runs straight into the
+/// last 6 s, which repeat for as long as the choice screen is up. The
+/// artwork is an iPhone's shape (1080×1920 with its top and bottom edges
+/// drawn out), so covering the screen never crops the wordmark at the sides.
+class TransponoOpeningPlayer extends ChangeNotifier {
+  TransponoOpeningPlayer._();
+
+  static final TransponoOpeningPlayer instance = TransponoOpeningPlayer._();
+
+  static const String video = 'assets/branding/transpono_abertura_e_fundo.mp4';
+
+  /// Where the repeated part starts: frame 648 (a key frame in the file, so
+  /// going back to it is immediate).
+  static const Duration loopStart = transponoLaunchLength;
+
+  VideoPlayerController? _video;
+  bool _playing = false;
+  bool _openingShown = false;
+  bool _returning = false;
+  int _views = 0;
+
+  /// How many times the last 6 s were started again (for tests on a phone).
+  int loops = 0;
+
+  /// The player, once it shows frames.
+  VideoPlayerController? get controller => _playing ? _video : null;
+
+  /// A widget shows the video: the player starts if it is not running. The
+  /// first time in a run of the app it starts at the opening; afterwards
+  /// (back at the choice screen) directly at the repeated part.
+  void attach() {
+    _views++;
+    if (_video != null) return;
+    final bool fromLoop = _openingShown;
+    _openingShown = true;
+    // mixWithOthers: opening the app does not stop music already playing
+    // in another app.
+    final player = VideoPlayerController.asset(
+      video,
+      videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
+    );
+    _video = player;
+    unawaited(_start(player, fromLoop));
+  }
+
+  /// A widget stopped showing it; with none left the player is released.
+  void detach() {
+    _views--;
+    // After this frame: the opening hands over to the choice screen, and
+    // one of them may leave just before the other arrives.
+    scheduleMicrotask(() {
+      if (_views > 0) return;
+      final VideoPlayerController? player = _video;
+      _video = null;
+      _playing = false;
+      _returning = false;
+      player?.removeListener(_watch);
+      unawaited(player?.dispose());
+    });
+  }
+
+  Future<void> _start(VideoPlayerController player, bool fromLoop) async {
+    try {
+      await player.initialize();
+      await player.setVolume(0);
+      // Not the player's own repeat: that would show the opening again.
+      await player.setLooping(false);
+      if (fromLoop) await player.seekTo(loopStart);
+      if (_video != player) return;
+      player.addListener(_watch);
+      await player.play();
+      if (_video != player) return;
+      _playing = true;
+      notifyListeners();
+    } on Object {
+      // No video (tests, an old device): the still picture stays.
+    }
+  }
+
+  /// At the end of the file: back to 10.8 s, in the same player.
+  void _watch() {
+    final VideoPlayerController? player = _video;
+    if (player == null || _returning) return;
+    final VideoPlayerValue value = player.value;
+    final bool ended =
+        value.isCompleted ||
+        (value.duration > Duration.zero &&
+            !value.isPlaying &&
+            value.position >= value.duration);
+    if (!ended) return;
+    _returning = true;
+    unawaited(_return(player));
+  }
+
+  Future<void> _return(VideoPlayerController player) async {
+    try {
+      // The plugin itself pauses and goes to the very end when a video
+      // finishes; this pause waits for that, so ours is the last move.
+      await player.pause();
+      if (_video != player) return;
+      await player.seekTo(loopStart);
+      await player.play();
+      loops++;
+      if (kDebugMode || const bool.fromEnvironment('TRANSPONO_WEB_DEBUG')) {
+        debugPrint('Transpono abertura: volta $loops aos 10,8 s');
+      }
+    } on Object {
+      // The last frame stays (it is the same picture as at 10.8 s).
+    } finally {
+      _returning = false;
+    }
+  }
+}
+
+/// The opening: the video from its start. Its first frame
+/// (transpono_abertura.jpg) shows until the video starts, and stays if the
+/// video cannot play or motion is reduced. The splash needs no network
+/// fonts, scripts, or WebView.
 class TransponoLaunchArtwork extends StatelessWidget {
   const TransponoLaunchArtwork({super.key});
 
-  static const String video = 'assets/branding/transpono_abertura.mp4';
   static const String poster = 'assets/branding/transpono_abertura.jpg';
 
   @override
   Widget build(BuildContext context) => const TransponoBrandVideo(
-    video: video,
     poster: poster,
     posterKey: Key('launchArtwork'),
     videoKey: Key('launchVideo'),
   );
 }
 
-/// The choice screen's background: the character, the wordmark and
-/// "Onde queres ouvir?" over a slow glow, looping without sound (transpono_fundo_opcoes.mp4, 6 s).
+/// The choice screen's background: the same player as the opening, by then
+/// in its repeated part (the character, the wordmark and "Onde queres
+/// ouvir?" over a slow glow).
 class TransponoChoiceBackdrop extends StatelessWidget {
   const TransponoChoiceBackdrop({super.key, this.fit = BoxFit.cover});
 
-  static const String video = 'assets/branding/transpono_fundo_opcoes.mp4';
   static const String poster = 'assets/branding/transpono_fundo_opcoes.jpg';
 
   /// The video's own size, used to line the choices up under the wordmark.
@@ -242,32 +353,26 @@ class TransponoChoiceBackdrop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => TransponoBrandVideo(
-    video: video,
     poster: poster,
-    looping: true,
     fit: fit,
     posterKey: const Key('choiceBackdrop'),
     videoKey: const Key('choiceBackdropVideo'),
   );
 }
 
-/// A full-bleed branding video without sound, top-aligned. Its poster (the
-/// first frame) shows until playback starts, and stays when the video cannot
-/// play (tests, an old device) or motion is reduced.
+/// The branding video ([TransponoOpeningPlayer]), full-bleed and
+/// top-aligned. Its poster shows until playback starts, and stays when the
+/// video cannot play (tests, an old device) or motion is reduced.
 class TransponoBrandVideo extends StatefulWidget {
   const TransponoBrandVideo({
     super.key,
-    required this.video,
     required this.poster,
-    this.looping = false,
     this.fit = BoxFit.cover,
     this.posterKey,
     this.videoKey,
   });
 
-  final String video;
   final String poster;
-  final bool looping;
   final BoxFit fit;
   final Key? posterKey;
   final Key? videoKey;
@@ -277,45 +382,34 @@ class TransponoBrandVideo extends StatefulWidget {
 }
 
 class _TransponoBrandVideoState extends State<TransponoBrandVideo> {
-  VideoPlayerController? _video;
-  bool _playing = false;
+  final TransponoOpeningPlayer _player = TransponoOpeningPlayer.instance;
+  bool _attached = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_video != null || MediaQuery.disableAnimationsOf(context)) return;
-    // mixWithOthers: opening the app does not stop music already playing
-    // in another app.
-    final video = VideoPlayerController.asset(
-      widget.video,
-      videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
-    );
-    _video = video;
-    unawaited(_start(video));
+    if (_attached || MediaQuery.disableAnimationsOf(context)) return;
+    _attached = true;
+    _player.addListener(_changed);
+    _player.attach();
   }
 
-  Future<void> _start(VideoPlayerController video) async {
-    try {
-      await video.initialize();
-      await video.setVolume(0);
-      await video.setLooping(widget.looping);
-      if (!mounted) return;
-      await video.play();
-      if (mounted) setState(() => _playing = true);
-    } on Object {
-      // No video: the first frame stays.
-    }
+  void _changed() {
+    if (mounted) setState(() {});
   }
 
   @override
   void dispose() {
-    _video?.dispose();
+    if (_attached) {
+      _player.removeListener(_changed);
+      _player.detach();
+    }
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final VideoPlayerController? video = _video;
+    final VideoPlayerController? video = _attached ? _player.controller : null;
     return ColoredBox(
       color: const Color(0xFF03030C),
       child: Stack(
@@ -328,7 +422,7 @@ class _TransponoBrandVideoState extends State<TransponoBrandVideo> {
             alignment: Alignment.topCenter,
             gaplessPlayback: true,
           ),
-          if (video != null && _playing)
+          if (video != null)
             FittedBox(
               key: widget.videoKey,
               fit: widget.fit,
