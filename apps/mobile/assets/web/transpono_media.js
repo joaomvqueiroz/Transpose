@@ -319,21 +319,45 @@
       html.tp-ios.transpono-bars-away ytm-pivot-bar-renderer {
         transform: translateY(90px) !important;
       }
-      html.tp-ios.tp-library.tp-library .page-container,
-      html.tp-ios.tp-library.tp-library ytm-mobile-topbar-renderer#header-bar,
-      html.tp-ios.tp-library.tp-library ytm-mobile-topbar-renderer#header-bar header {
-        background: var(--yt-spec-base-background, #0f0f0f) !important;
+      /* The "you" page on iPhone, as the YouTube app has it now: a dark
+         blue wash at the top, the handle and the "channel" button in pale
+         blue, and filled (not outlined) pills. The light theme stays plain. */
+      html.tp-ios.tp-library.tp-library[data-transpono-theme="light"] .page-container,
+      html.tp-ios.tp-library.tp-library[data-transpono-theme="light"] ytm-mobile-topbar-renderer#header-bar,
+      html.tp-ios.tp-library.tp-library[data-transpono-theme="light"] ytm-mobile-topbar-renderer#header-bar header {
+        background: var(--yt-spec-base-background, #fff) !important;
       }
-      html.tp-ios.tp-library.tp-library .ytContentMetadataViewModelMetadataRow > span:first-child {
-        color: var(--yt-spec-text-secondary, #aaa) !important;
+      html.tp-ios.tp-library.tp-library:not([data-transpono-theme="light"]) .page-container {
+        background: linear-gradient(180deg, #061228 0px, #0f0f0f 430px) !important;
       }
-      html.tp-ios.tp-library ytm-home-logo button::after {
-        background: transparent; border: 1px solid rgba(128, 128, 128, .6);
+      html.tp-ios.tp-library.tp-library:not([data-transpono-theme="light"]) ytm-mobile-topbar-renderer#header-bar,
+      html.tp-ios.tp-library.tp-library:not([data-transpono-theme="light"]) ytm-mobile-topbar-renderer#header-bar header {
+        background: var(--tp-bar-bg, #061228) !important;
       }
-      html.tp-ios.tp-library .tp-channel a { background: #f1f1f1; }
+      html.tp-ios.tp-library.tp-library:not([data-transpono-theme="light"]) .ytContentMetadataViewModelMetadataRow > span:first-child {
+        color: #9bb7ef !important;
+      }
+      html.tp-ios.tp-library.tp-library[data-transpono-theme="light"] .ytContentMetadataViewModelMetadataRow > span:first-child {
+        color: var(--yt-spec-text-secondary, #606060) !important;
+      }
+      html.tp-ios.tp-library:not([data-transpono-theme="light"]) .tp-channel a {
+        background: #c8d8f7;
+      }
       html.tp-ios.tp-library .ytFlexibleActionsViewModelAction button-view-model a {
-        background: transparent !important;
-        border: 1px solid rgba(128, 128, 128, .6) !important;
+        background: rgba(255, 255, 255, .1) !important; border: 0 !important;
+      }
+      html.tp-ios.tp-library[data-transpono-theme="light"] .ytFlexibleActionsViewModelAction button-view-model a {
+        background: rgba(0, 0, 0, .06) !important;
+      }
+      html.tp-ios.tp-library .dynamicTextViewModelH1 {
+        font-size: 24px !important; line-height: 30px !important;
+      }
+      html.tp-ios.tp-library .ytm-rich-list-header-title {
+        font-size: 18px !important; line-height: 24px !important;
+      }
+      /* The logo a touch smaller, as in the app. */
+      html.tp-ios ytm-home-logo c3-icon {
+        transform: scale(.9); transform-origin: left center;
       }
       /* The "you" page dressed like the YouTube app's: a teal wash at the
          top, an accounts pill instead of the logo, the name large, a light
@@ -739,8 +763,10 @@
       const top = Math.max(0, window.scrollY || scroller.scrollTop || 0);
       const t = Math.min(1, top / 430);
       const mix = (a, b) => Math.round(a + (b - a) * t);
+      // iPhone: the dark blue of the YouTube app there; elsewhere, teal.
+      const [r, g, b] = root.classList.contains('tp-ios') ? [6, 18, 40] : [13, 58, 66];
       root.style.setProperty(
-        '--tp-bar-bg', `rgb(${mix(13, 15)}, ${mix(58, 15)}, ${mix(66, 15)})`);
+        '--tp-bar-bg', `rgb(${mix(r, 15)}, ${mix(g, 15)}, ${mix(b, 15)})`);
     } catch (_) {}
   }
   // The "you" page: the accounts pill takes the logo's place (it opens the
@@ -755,7 +781,14 @@
       if (!library) return;
       const switcher = document.querySelector('.ytFlexibleActionsViewModelAction button');
       const logo = document.querySelector('ytm-home-logo button');
-      if (logo && switcher && !logo.hasAttribute('data-tp-accounts')) {
+      // Without the switcher's button (the site now shows a link to the
+      // Google account there) the pill still says "Contas": it used to be
+      // an empty circle with just the arrow.
+      if (logo && !switcher && !logo.hasAttribute('data-tp-accounts')) {
+        logo.setAttribute('data-tp-accounts', 'Contas');
+      }
+      if (logo && switcher && logo.getAttribute('data-tp-accounts-from') !== 'switcher') {
+        logo.setAttribute('data-tp-accounts-from', 'switcher');
         const words = (switcher.getAttribute('aria-label') || '').trim().split(/\s+/);
         // "Mudar de conta" → "Contas": the last word, in the plural.
         const last = words.length ? words[words.length - 1] : '';
