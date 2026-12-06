@@ -20,8 +20,9 @@
   // - bottom bar: icons only (home, Shorts, a free slot, "you"); the free slot
   //   is where the official app has "+", and where this app draws its round
   //   "adjustments" button; subscriptions move to the top tabs;
-  // - top: the filter chips become text tabs with a red line under the
-  //   selected one, with a "subscriptions" tab after the first;
+  // - top: the filter chips become text tabs, the selected one on a soft
+  //   rounded patch as in the YouTube app, with a "subscriptions" tab after
+  //   the first;
   // - scrolling down hides both bars, scrolling up brings them back.
   if (plainYouTube() && !window.__transponoBars) {
     window.__transponoBars = true;
@@ -61,18 +62,17 @@
       }
       ytm-feed-filter-chip-bar-renderer ytm-chip-cloud-chip-renderer,
       ytm-feed-filter-chip-bar-renderer .transpono-tab {
-        margin: 0 10px !important; padding: 0 !important;
+        margin: 0 -1px !important; padding: 0 !important;
       }
       ytm-feed-filter-chip-bar-renderer .chip-container.chip-container.chip-container.chip-container,
       ytm-feed-filter-chip-bar-renderer .transpono-tab {
         background: transparent !important; border: 0 !important;
-        border-radius: 0 !important; padding: 0 2px !important;
-        height: 40px !important; min-width: 0 !important;
+        border-radius: 18px !important; padding: 0 11px !important;
+        height: 36px !important; min-width: 0 !important;
         display: flex !important; align-items: center !important;
         color: var(--yt-spec-text-primary, #f1f1f1) !important;
-        font-size: 17px !important; font-weight: 500 !important;
+        font-size: 16px !important; font-weight: 400 !important;
         white-space: nowrap; box-sizing: border-box !important;
-        border-bottom: 3px solid transparent !important;
       }
       /* The row is a line of inline blocks: the extra tab stays in it. */
       ytm-feed-filter-chip-bar-renderer .transpono-tab {
@@ -82,8 +82,13 @@
         color: inherit !important; font-size: inherit !important;
         font-weight: inherit !important; background: transparent !important;
       }
+      /* The selected one: the YouTube app's soft rounded patch (it used
+         to be a red line under the word). */
       ytm-feed-filter-chip-bar-renderer ytm-chip-cloud-chip-renderer[aria-selected="true"] .chip-container.chip-container.chip-container.chip-container {
-        border-bottom-color: #ff0033 !important;
+        background: rgba(255, 255, 255, .12) !important;
+      }
+      html[data-transpono-theme="light"] ytm-feed-filter-chip-bar-renderer ytm-chip-cloud-chip-renderer[aria-selected="true"] .chip-container.chip-container.chip-container.chip-container {
+        background: rgba(0, 0, 0, .07) !important;
       }
       /* Scrolled down: both bars slide away. */
       html.transpono-bars-away ytm-mobile-topbar-renderer,
@@ -98,7 +103,7 @@
          subscriptions page, which has no chips. */
       .tp-tabs {
         position: fixed; left: 0; right: 0; top: 48px; height: 48px;
-        z-index: 3; display: flex; align-items: stretch;
+        z-index: 3; display: flex; align-items: center;
         overflow-x: auto; overflow-y: hidden; white-space: nowrap;
         padding: 0 6px; box-sizing: border-box;
         background: var(--yt-spec-base-background, #0f0f0f);
@@ -108,12 +113,17 @@
       .tp-tabs::-webkit-scrollbar { display: none; }
       .tp-tabs .tp-tab {
         flex: 0 0 auto; display: flex; align-items: center;
-        height: 40px; margin: 0 10px; padding: 0 2px;
-        border: 0; border-bottom: 3px solid transparent; background: none;
+        height: 36px; margin: 0 -1px; padding: 0 11px;
+        border: 0; border-radius: 18px; background: none;
         color: var(--yt-spec-text-primary, #f1f1f1);
-        font: 500 17px/1 Roboto, Arial, sans-serif; box-sizing: border-box;
+        font: 400 16px/1 Roboto, Arial, sans-serif; box-sizing: border-box;
       }
-      .tp-tabs .tp-tab[aria-selected="true"] { border-bottom-color: #ff0033; }
+      .tp-tabs .tp-tab[aria-selected="true"] {
+        background: rgba(255, 255, 255, .12);
+      }
+      html[data-transpono-theme="light"] .tp-tabs .tp-tab[aria-selected="true"] {
+        background: rgba(0, 0, 0, .07);
+      }
       html.tp-tabs-on ytm-feed-filter-chip-bar-renderer { visibility: hidden !important; }
       html.tp-tabs-on.tp-tabs-pad .page-container { padding-top: 48px !important; }
       html.transpono-bars-away .tp-tabs { transform: translateY(-110px) !important; }

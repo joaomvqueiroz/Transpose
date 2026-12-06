@@ -118,8 +118,8 @@ final class TransponoGlassBar: NSObject {
   private func build(in window: UIWindow) {
     let effect = UIGlassEffect(style: .regular)
     effect.isInteractive = true
-    // Still glass, with a light touch of black.
-    effect.tintColor = UIColor.black.withAlphaComponent(0.28)
+    // Still glass, but dark, as the YouTube app's bar is.
+    effect.tintColor = UIColor.black.withAlphaComponent(0.5)
     let glass = UIVisualEffectView(effect: effect)
     glass.translatesAutoresizingMaskIntoConstraints = false
     glass.cornerConfiguration = .capsule()
@@ -131,7 +131,7 @@ final class TransponoGlassBar: NSObject {
       glass.leadingAnchor.constraint(equalTo: safe.leadingAnchor, constant: 34),
       glass.trailingAnchor.constraint(equalTo: safe.trailingAnchor, constant: -34),
       glass.bottomAnchor.constraint(equalTo: safe.bottomAnchor, constant: -10),
-      glass.heightAnchor.constraint(equalToConstant: 46),
+      glass.heightAnchor.constraint(equalToConstant: 52),
     ])
     let row = UIStackView()
     row.axis = .horizontal
@@ -149,7 +149,7 @@ final class TransponoGlassBar: NSObject {
     for name in TransponoGlassBar.names {
       let button = UIButton(type: .system)
       button.tintColor = .label
-      button.layer.cornerRadius = 19
+      button.layer.cornerRadius = 22
       button.layer.cornerCurve = .continuous
       button.imageView?.contentMode = .scaleAspectFit
       button.addAction(
@@ -164,7 +164,7 @@ final class TransponoGlassBar: NSObject {
   private func symbol(_ name: String) -> UIImage? {
     UIImage(
       systemName: name,
-      withConfiguration: UIImage.SymbolConfiguration(pointSize: 18, weight: .medium))
+      withConfiguration: UIImage.SymbolConfiguration(pointSize: 20, weight: .medium))
   }
 
   private func refreshIcons() {

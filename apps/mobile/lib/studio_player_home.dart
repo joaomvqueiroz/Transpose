@@ -3182,9 +3182,9 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
     final String song = dash > 0 ? title.substring(0, dash) : title;
     final String artist = dash > 0 ? title.substring(dash + 3) : '';
     final String videoId = _player.youtube?.media.videoId ?? '';
-    // The bottom bar under it: iPhone's glass (46 high, 34 from the edge)
+    // The bottom bar under it: iPhone's glass (52 high, 34 from the edge)
     // or the flat bar drawn by the app (48).
-    final double barHeight = nativeGlassBar.value ? 46 + 22 : 48;
+    final double barHeight = nativeGlassBar.value ? 52 + 22 : 48;
     const Color ink = Color(0xFFF1F1F1);
     return [
       // The player's page stays alive (it plays the song), out of sight.
