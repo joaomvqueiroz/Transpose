@@ -90,6 +90,10 @@
       html[data-transpono-theme="light"] ytm-feed-filter-chip-bar-renderer ytm-chip-cloud-chip-renderer[aria-selected="true"] .chip-container.chip-container.chip-container.chip-container {
         background: rgba(0, 0, 0, .07) !important;
       }
+      /* The site hides its top bar by itself on some pages (class "out",
+         top -48px) while the app's tabs under it stayed: the app decides
+         alone (transpono-bars-away), the bar and the tabs together. */
+      ytm-mobile-topbar-renderer.sticky-player.out { top: 0 !important; }
       /* Scrolled down: both bars slide away. */
       html.transpono-bars-away ytm-mobile-topbar-renderer,
       html.transpono-bars-away ytm-feed-filter-chip-bar-renderer {
@@ -998,6 +1002,9 @@
          when the bar slid away; the app has no line there. */
       #nav-bar-divider { display: none !important; }
       #nav-bar-background { border-bottom: 0 !important; }
+      /* The side menu's 1 px strip, left at the screen's left edge on
+         some pages (playlists): the app has no side menu. */
+      #mini-guide-background { display: none !important; }
       html.transpono-bars-away ytmusic-nav-bar,
       html.transpono-bars-away #nav-bar-background {
         transform: translateY(-80px) !important;
