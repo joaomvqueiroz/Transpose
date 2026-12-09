@@ -53,6 +53,9 @@ final class TransponoGlassBar: NSObject {
   private weak var window: UIWindow?
   private var bar: UIView?
   private var buttons: [String: UIButton] = [:]
+  // YouTube Music: the app's flat bar instead of the glass one.
+  private var flat: UIView?
+  private var flatButtons: [String: UIButton] = [:]
   private var shorts: [String: UIImage] = [:]
   private var avatar: UIImage?
   private var avatarURL = ""
@@ -95,7 +98,21 @@ final class TransponoGlassBar: NSObject {
 
   private func update(_ state: [String: Any]) {
     guard #available(iOS 26.0, *), let window = window else { return }
-    let visible = state["visible"] as? Bool ?? false
+    let requested = state["visible"] as? Bool ?? false
+    music = state["music"] as? Bool ?? false
+    selected = state["selected"] as? String ?? ""
+    // YouTube Music: its own flat bar, the glass one away (and back).
+    if flat == nil && requested && music { buildFlat(in: window) }
+    if let flat = flat {
+      let on = requested && music
+      window.bringSubviewToFront(flat)
+      flat.isUserInteractionEnabled = on
+      if (flat.alpha == 1) != on {
+        UIView.animate(withDuration: 0.22) { flat.alpha = on ? 1 : 0 }
+      }
+      refreshFlat()
+    }
+    let visible = requested && !music
     if bar == nil {
       if !visible { return }
       build(in: window)
@@ -203,9 +220,90 @@ final class TransponoGlassBar: NSObject {
     }
   }
 
+  /// The YouTube Music app's bar (measured on the iPhone, 09/12/2026): the
+  /// screen's full width, #212121 with a darker line on top, 48 points of
+  /// tabs over the home indicator's band; four tabs, each an icon over a
+  /// 10 point label, all #F1F1F1, the open one's icon filled. «Upgrade» is
+  /// Transpono's adjustments.
+  private static let flatTabs: [(name: String, title: String)] = [
+    ("home", "Início"), ("shorts", "Pesquisar"), ("you", "Biblioteca"), ("adjust", "Ajustes"),
+  ]
+
+  private func buildFlat(in window: UIWindow) {
+    let view = UIView()
+    view.backgroundColor = UIColor(white: 33 / 255, alpha: 1)
+    view.translatesAutoresizingMaskIntoConstraints = false
+    view.alpha = 0
+    window.addSubview(view)
+    let line = UIView()
+    line.backgroundColor = UIColor(white: 29 / 255, alpha: 1)
+    line.translatesAutoresizingMaskIntoConstraints = false
+    view.addSubview(line)
+    let row = UIStackView()
+    row.axis = .horizontal
+    row.distribution = .fillEqually
+    row.translatesAutoresizingMaskIntoConstraints = false
+    view.addSubview(row)
+    NSLayoutConstraint.activate([
+      view.leadingAnchor.constraint(equalTo: window.leadingAnchor),
+      view.trailingAnchor.constraint(equalTo: window.trailingAnchor),
+      view.bottomAnchor.constraint(equalTo: window.bottomAnchor),
+      view.topAnchor.constraint(equalTo: window.safeAreaLayoutGuide.bottomAnchor, constant: -48),
+      line.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+      line.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+      line.topAnchor.constraint(equalTo: view.topAnchor),
+      line.heightAnchor.constraint(equalToConstant: 1),
+      row.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+      row.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+      row.topAnchor.constraint(equalTo: view.topAnchor, constant: 4),
+      row.heightAnchor.constraint(equalToConstant: 44),
+    ])
+    for tab in TransponoGlassBar.flatTabs {
+      var config = UIButton.Configuration.plain()
+      config.imagePlacement = .top
+      config.imagePadding = 4
+      config.contentInsets = .zero
+      config.baseForegroundColor = UIColor(white: 241 / 255, alpha: 1)
+      var title = AttributedString(tab.title)
+      title.font = UIFont.systemFont(ofSize: 10, weight: .medium)
+      config.attributedTitle = title
+      let button = UIButton(configuration: config)
+      let name = tab.name
+      button.accessibilityLabel = tab.title
+      button.addAction(
+        UIAction { [weak self] _ in self?.channel.invokeMethod("tap", arguments: name) },
+        for: .touchUpInside)
+      row.addArrangedSubview(button)
+      flatButtons[name] = button
+    }
+    flat = view
+  }
+
+  private func flatSymbol(_ name: String) -> UIImage? {
+    UIImage(
+      systemName: name,
+      withConfiguration: UIImage.SymbolConfiguration(pointSize: 18, weight: .regular))
+  }
+
+  private func refreshFlat() {
+    guard !flatButtons.isEmpty else { return }
+    let images: [String: UIImage?] = [
+      "home": shorts[selected == "home" ? "homeFilled" : "homeOutline"]
+        ?? flatSymbol(selected == "home" ? "house.fill" : "house"),
+      "shorts": flatSymbol("magnifyingglass"),
+      "you": flatSymbol(selected == "you" ? "bookmark.fill" : "bookmark"),
+      "adjust": flatSymbol("slider.horizontal.3"),
+    ]
+    for (name, button) in flatButtons {
+      var config = button.configuration
+      config?.image = images[name] ?? nil
+      button.configuration = config
+    }
+  }
+
   /// A quick side-to-side shake of one button: "not now".
   private func shake(_ name: String) {
-    guard let button = buttons[name] else { return }
+    guard let button = (music ? flatButtons[name] : nil) ?? buttons[name] else { return }
     let wobble = CAKeyframeAnimation(keyPath: "transform.translation.x")
     wobble.values = [0, -7, 7, -5, 5, -2, 0]
     wobble.duration = 0.32

@@ -3222,7 +3222,7 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
     // The bottom bar under it: iPhone's glass (60 high, 26 above the
     // screen's edge, as the YouTube app's) or the flat bar drawn by the
     // app (48).
-    final double barHeight = nativeGlassBar.value ? 60 + 18 : 48;
+    const double barHeight = 48;
     const Color ink = Color(0xFFF1F1F1);
     return [
       // The player's page stays alive (it plays the song), out of sight.
@@ -3259,9 +3259,13 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
                 // tall, #212121, right on top of the bottom bar.
                 left: 0,
                 right: 0,
-                bottom:
-                    (bars?.hidden == true ? 0 : barHeight) +
-                    (nativeGlassBar.value ? 12 : padding.bottom),
+                // iPhone: the app's flat bar (as YouTube Music's) never
+                // leaves, so the mini player stays on top of it: 48 + the
+                // home indicator's band (top at 850 of 932, measured on the
+                // app, 09/12/2026).
+                bottom: nativeGlassBar.value
+                    ? 48 + padding.bottom
+                    : (bars?.hidden == true ? 0 : barHeight) + padding.bottom,
                 height: 64,
                 child: bar!,
               ),
@@ -3422,7 +3426,11 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
                   // Scrolled down: the site's bars slid away, and the
                   // button with them; the round arrow stands in for it
                   // while no bar is on screen.
-                  if (bars?.hidden == true && bars?.shorts != true) {
+                  // (YouTube Music on the iPhone: its flat bar stays, with
+                  // the adjustments in it, so no arrow.)
+                  if (bars?.hidden == true &&
+                      bars?.shorts != true &&
+                      !(nativeGlassBar.value && bars?.music == true)) {
                     return Positioned(
                       left: 0,
                       right: 0,
@@ -6758,7 +6766,8 @@ class _GlassBarHostState extends State<_GlassBarHost> {
                 !pageInputFocused.value &&
                 !pageScrolledDown.value
           : bars != null &&
-                !bars.hidden &&
+                // YouTube Music's bar stays while scrolling, as in its app.
+                (!bars.hidden || bars.music) &&
                 (bars.pivot != null || bars.shorts || bars.music) &&
                 !pictureInPictureShown.value &&
                 !pageInputFocused.value,
