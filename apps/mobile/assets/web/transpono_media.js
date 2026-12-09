@@ -993,7 +993,11 @@
     music.id = 'transpono-music-style';
     music.textContent = `
       ytmusic-nav-bar .app-install-link { display: none !important; }
-      ytmusic-nav-bar, #nav-bar-background { transition: transform .22s ease; }
+      ytmusic-nav-bar, #nav-bar-background { transition: transform .22s ease, opacity .22s ease; }
+      /* The site's 1 px line under the top bar stayed behind on its own
+         when the bar slid away; the app has no line there. */
+      #nav-bar-divider { display: none !important; }
+      #nav-bar-background { border-bottom: 0 !important; }
       html.transpono-bars-away ytmusic-nav-bar,
       html.transpono-bars-away #nav-bar-background {
         transform: translateY(-80px) !important;
