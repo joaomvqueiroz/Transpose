@@ -3231,31 +3231,32 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
                 key: const Key('musicMiniBar'),
                 duration: const Duration(milliseconds: 220),
                 curve: Curves.easeOutCubic,
-                left: 8,
-                right: 8,
+                // As the YouTube Music app's: the screen's full width, 64
+                // tall, #212121, right on top of the bottom bar.
+                left: 0,
+                right: 0,
                 bottom:
-                    (bars?.hidden == true ? 8 : barHeight + 6) +
+                    (bars?.hidden == true ? 0 : barHeight) +
                     (nativeGlassBar.value ? 12 : padding.bottom),
-                height: 58,
+                height: 64,
                 child: bar!,
               ),
             ],
           ),
           child: Material(
-            color: Color.lerp(_background, Colors.white, .1),
-            borderRadius: BorderRadius.circular(10),
+            color: const Color(0xFF212121),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
               // Straight back to the song (no window to grow from).
               onTap: () => _finishExpandMini(),
               child: Row(
                 children: [
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 16),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(4),
                     child: SizedBox(
-                      width: 42,
-                      height: 42,
+                      width: 48,
+                      height: 48,
                       child: videoId.isEmpty
                           ? const ColoredBox(color: Color(0xFF272727))
                           : Image.network(
@@ -3266,7 +3267,7 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
                             ),
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 16),
                   Expanded(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -3278,8 +3279,8 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             color: ink,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
                         if (artist.isNotEmpty)
@@ -3289,7 +3290,7 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               color: Color(0xFFAAAAAA),
-                              fontSize: 12,
+                              fontSize: 15,
                             ),
                           ),
                       ],

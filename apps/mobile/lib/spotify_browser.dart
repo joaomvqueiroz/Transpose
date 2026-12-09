@@ -301,7 +301,10 @@ const String _spotifyIosDressJs = r'''
         n + ' a span{font-size:10px!important;line-height:12px!important;font-weight:400!important;' +
           'letter-spacing:0!important;color:inherit!important;margin:0!important;padding:0!important}' +
         n + ' a[data-tp-on]{color:#ffffff!important}' +
-        n + ' a[data-tp-on] span{font-weight:400!important}';
+        n + ' a[data-tp-on] span{font-weight:400!important}' +
+        // The site's Premium offer card on the home page: the app has
+        // none there (its home starts with the shortcuts).
+        '[data-testid="home-banner"]{display:none!important}';
       document.head.appendChild(bar);
     }
     if (nav) {

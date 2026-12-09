@@ -289,11 +289,15 @@
         left: 35px !important; right: 35px !important; width: auto !important;
         bottom: 0 !important; height: 60px !important;
         padding: 0 !important; border-radius: 30px !important;
-        /* Glass: the page shows through, blurred, with a light rim. */
-        border: 1px solid rgba(255, 255, 255, .18) !important;
+        /* Glass as the iPhone's (measured pixel by pixel on the YouTube
+           app, 09/12/2026): the page shows through barely blurred, about
+           half as bright and with its own colours (no tint), under a thin
+           bright rim, lit at the top and bottom. */
+        border: .5px solid rgba(255, 255, 255, .28) !important;
         background: transparent !important;
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16),
-          0 8px 24px rgba(0, 0, 0, .35) !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, .38),
+          inset 0 -1px 0 rgba(255, 255, 255, .18),
+          0 4px 16px rgba(0, 0, 0, .22) !important;
         overflow: hidden !important;
       }
       /* Two layers of glass: the middle blurs what is behind it; the rim
@@ -305,22 +309,27 @@
       }
       html.tp-ios ytm-pivot-bar-renderer::after {
         inset: 5px; border-radius: 25px;
-        background: rgba(30, 30, 30, .45);
-        -webkit-backdrop-filter: blur(22px) saturate(180%);
-        backdrop-filter: blur(22px) saturate(180%);
+        background: rgba(0, 0, 0, .12);
+        -webkit-backdrop-filter: blur(4px) brightness(.55) saturate(115%);
+        backdrop-filter: blur(4px) brightness(.55) saturate(115%);
       }
       html.tp-ios ytm-pivot-bar-renderer::before {
         inset: 0; border-radius: 30px; padding: 5px;
-        background: linear-gradient(180deg, rgba(255, 255, 255, .22),
-          rgba(255, 255, 255, .04) 45%, rgba(255, 255, 255, .14));
-        -webkit-backdrop-filter: blur(3px) brightness(1.35) saturate(220%) contrast(1.15);
-        backdrop-filter: blur(3px) brightness(1.35) saturate(220%) contrast(1.15);
+        /* The lens edge: the page near the rim stays bright (it bends the
+           light), smeared more, with a dark ring just inside. */
+        background: linear-gradient(180deg, rgba(255, 255, 255, .14),
+          rgba(255, 255, 255, 0) 40%, rgba(255, 255, 255, .08));
+        box-shadow: inset 0 0 4px 1px rgba(0, 0, 0, .35);
+        -webkit-backdrop-filter: blur(6px) brightness(.85);
+        backdrop-filter: blur(6px) brightness(.85);
         -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
         -webkit-mask-composite: xor;
         mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
       }
       html.tp-ios[data-transpono-theme="light"] ytm-pivot-bar-renderer::after {
-        background: rgba(250, 250, 250, .5);
+        background: rgba(255, 255, 255, .55);
+        -webkit-backdrop-filter: blur(4px) brightness(1.1);
+        backdrop-filter: blur(4px) brightness(1.1);
       }
       html.tp-ios.tp-ios[data-transpono-theme="light"] ytm-pivot-bar-renderer {
         border-color: rgba(0, 0, 0, .1) !important;
@@ -333,8 +342,12 @@
       html.tp-ios ytm-pivot-bar-renderer c3-icon {
         width: 24px !important; height: 24px !important;
       }
+      /* The tab being shown: a pale patch the page still shows through,
+         with its own faint rim (app: grey 80 over 31 behind). */
       html.tp-ios ytm-pivot-bar-renderer .pivot-bar-item-tab[aria-selected="true"] {
-        background: rgba(255, 255, 255, .16) !important;
+        background: rgba(255, 255, 255, .21) !important;
+        box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .14),
+          inset 0 1px 0 rgba(255, 255, 255, .12) !important;
       }
       html.tp-ios[data-transpono-theme="light"] ytm-pivot-bar-renderer .pivot-bar-item-tab[aria-selected="true"] {
         background: rgba(0, 0, 0, .1) !important;
@@ -951,9 +964,42 @@
       ytmusic-player-page #player-controls {
         margin-left: 20px !important; margin-right: 20px !important;
       }
-      ytmusic-carousel-shelf-renderer ytmusic-responsive-list-item-renderer {
-        min-height: 72px !important;
+      /* List rows one under the other every 72 px, as in the app (the
+         site adds 16 between them), with only the artist and plays under
+         the title: the app has no album column. */
+      ytmusic-carousel-shelf-renderer ul:has(> ytmusic-responsive-list-item-renderer) {
+        row-gap: 0 !important;
       }
+      ytmusic-carousel-shelf-renderer ytmusic-responsive-list-item-renderer {
+        min-height: 72px !important; height: 72px !important;
+        align-items: center !important;
+      }
+      ytmusic-carousel-shelf-renderer ytmusic-responsive-list-item-renderer .secondary-flex-columns > .flex-column ~ .flex-column {
+        display: none !important;
+      }
+      ytmusic-carousel-shelf-renderer ytmusic-responsive-list-item-renderer .title {
+        font-size: 16px !important; font-weight: 500 !important;
+      }
+      ytmusic-carousel-shelf-renderer ytmusic-responsive-list-item-renderer .secondary-flex-columns {
+        font-size: 15px !important; margin-top: 2px !important;
+      }
+      /* No arrows on the shelves: the app is swiped. */
+      ytmusic-carousel-shelf-renderer .button-group #previous-items-button,
+      ytmusic-carousel-shelf-renderer .button-group #next-items-button {
+        display: none !important;
+      }
+      /* The home page: a coloured wash at the top fading into the app's
+         near-black #030303 (sampled from the app, 09/12/2026). */
+      ytmusic-browse-response .background-gradient {
+        background:
+          radial-gradient(120% 70% at 20% 0%, rgba(140, 88, 96, .75), rgba(140, 88, 96, 0) 60%),
+          radial-gradient(90% 60% at 15% 45%, rgba(30, 85, 98, .7), rgba(30, 85, 98, 0) 70%),
+          linear-gradient(180deg, #2a2a3a 0, #10232a 260px, #030303 360px),
+          #030303 !important;
+        background-size: 100% 360px !important;
+        background-repeat: no-repeat !important;
+      }
+      body, ytmusic-app { background: #030303 !important; }
       ytmusic-carousel-shelf-renderer ytmusic-responsive-list-item-renderer .left-items,
       ytmusic-carousel-shelf-renderer ytmusic-responsive-list-item-renderer ytmusic-thumbnail-renderer {
         width: 56px !important; height: 56px !important;
