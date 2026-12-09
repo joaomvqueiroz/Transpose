@@ -3403,8 +3403,12 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
                       left: 0,
                       right: 0,
                       bottom: 8 + edge,
-                      child: _roundAdjustmentsArrow(
-                        key: const ValueKey('browseRoundArrowNoBar'),
+                      // Only once the page's bar has slid away: never
+                      // both on screen.
+                      child: _AfterBarSlide(
+                        child: _roundAdjustmentsArrow(
+                          key: const ValueKey('browseRoundArrowNoBar'),
+                        ),
                       ),
                     );
                   }
@@ -3442,9 +3446,13 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
                     bottom: centre - 22,
                     child: Center(
                       widthFactor: x == null ? null : 1,
-                      child: _BarAdjustmentsButton(
-                        dark: bars.dark,
-                        onPressed: () => _openAdjustmentsFromBar(),
+                      // Once the page's bar is back in place: not floating
+                      // ahead of it while it slides in.
+                      child: _AfterBarSlide(
+                        child: _BarAdjustmentsButton(
+                          dark: bars.dark,
+                          onPressed: () => _openAdjustmentsFromBar(),
+                        ),
                       ),
                     ),
                   );
@@ -6713,6 +6721,8 @@ class _GlassBarHostState extends State<_GlassBarHost> {
         await GlassBar.setIcons({
           'shortsOutline': await _png(_shortsOutlineIconPath()),
           'shortsFilled': await _png(_shortsFilledIconPath()),
+          'homeOutline': await _png(_homeOutlineIconPath()),
+          'homeFilled': await _png(_homeFilledIconPath()),
         });
       }());
     }
@@ -7222,5 +7232,48 @@ class _PresetNameDialogState extends State<_PresetNameDialog> {
         child: const Text('Guardar'),
       ),
     ],
+  );
+}
+
+/// Shows [child] only after the page's bottom bar has finished sliding
+/// (0.22 s, transpono_media.js), with a short fade: the bar and what the
+/// app draws in its place (the adjustments arrow, or the button in the
+/// bar's middle) are never on screen together, nor one ahead of the other.
+/// Taken away, it goes at once.
+class _AfterBarSlide extends StatefulWidget {
+  const _AfterBarSlide({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_AfterBarSlide> createState() => _AfterBarSlideState();
+}
+
+class _AfterBarSlideState extends State<_AfterBarSlide> {
+  bool _shown = false;
+  Timer? _wait;
+
+  @override
+  void initState() {
+    super.initState();
+    _wait = Timer(const Duration(milliseconds: 230), () {
+      if (mounted) setState(() => _shown = true);
+    });
+  }
+
+  @override
+  void dispose() {
+    _wait?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+    ignoring: !_shown,
+    child: AnimatedOpacity(
+      opacity: _shown ? 1 : 0,
+      duration: const Duration(milliseconds: 120),
+      child: widget.child,
+    ),
   );
 }

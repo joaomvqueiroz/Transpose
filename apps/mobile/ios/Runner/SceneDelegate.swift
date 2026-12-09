@@ -180,7 +180,10 @@ final class TransponoGlassBar: NSObject {
 
   private func refreshIcons() {
     guard !buttons.isEmpty else { return }
-    buttons["home"]?.setImage(symbol(selected == "home" ? "house.fill" : "house"), for: .normal)
+    // YouTube's own home icon (sent by the app), the system's as a fallback.
+    let home = shorts[selected == "home" ? "homeFilled" : "homeOutline"]
+    buttons["home"]?.setImage(
+      home ?? symbol(selected == "home" ? "house.fill" : "house"), for: .normal)
     buttons["adjust"]?.setImage(symbol("slider.horizontal.3"), for: .normal)
     if music {
       // YouTube Music: explore and the library in the same two places.

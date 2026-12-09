@@ -80,6 +80,50 @@ Path _homeOutlineIconPath() => Path()
   ..lineTo(5, 8.366)
   ..close();
 
+/// The home icon of the tab being shown (filled, the door open to the
+/// ground), from YouTube's own site, as the YouTube app draws it.
+Path _homeFilledIconPath() => Path()
+  ..moveTo(11.485, 2.143)
+  ..lineTo(3.485, 6.943)
+  ..lineTo(1.485, 8.143)
+  ..arcToPoint(
+    const Offset(2.515, 9.857),
+    radius: const Radius.circular(1),
+    clockwise: false,
+  )
+  ..lineTo(3, 9.567)
+  ..lineTo(3, 20)
+  ..arcToPoint(
+    const Offset(5, 22),
+    radius: const Radius.circular(2),
+    clockwise: false,
+  )
+  ..lineTo(10, 22)
+  ..lineTo(10, 14)
+  ..lineTo(14, 14)
+  ..lineTo(14, 22)
+  ..lineTo(19, 22)
+  ..arcToPoint(
+    const Offset(21, 20),
+    radius: const Radius.circular(2),
+    clockwise: false,
+  )
+  ..lineTo(21, 9.567)
+  ..lineTo(21.485, 9.857)
+  ..arcToPoint(
+    const Offset(22.515, 8.143),
+    radius: const Radius.circular(1),
+    clockwise: false,
+  )
+  ..lineTo(20.515, 6.943)
+  ..lineTo(12.515, 2.143)
+  ..arcToPoint(
+    const Offset(11.485, 2.143),
+    radius: const Radius.circular(1),
+    clockwise: false,
+  )
+  ..close();
+
 Path _shortsOutlineIconPath() => Path()
   ..fillType = PathFillType.evenOdd
   ..moveTo(13.467, 1.19)

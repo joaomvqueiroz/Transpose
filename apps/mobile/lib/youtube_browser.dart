@@ -872,6 +872,20 @@ class WebViewYouTubeSession extends YouTubeBrowserSession {
       ),
     );
     if (_disposed) return;
+    // The page says at once when its bars go away or come back (scrolling):
+    // read straight away, so the app's own bar and its adjustments arrow
+    // change together with the page's, never both on screen or one late.
+    try {
+      await controller.addJavaScriptChannel(
+        'TransponoBars',
+        onMessageReceived: (_) {
+          if (!_disposed) unawaited(refresh());
+        },
+      );
+    } on Object {
+      // Not on this engine: the regular reads below still follow it.
+    }
+    if (_disposed) return;
     _timer = Timer.periodic(const Duration(milliseconds: 400), (_) {
       // A page that only browses (the player is another page) is read
       // less often: every call to a page costs the phone's main thread.

@@ -794,6 +794,20 @@
       return false;
     }
   }
+  // The page's bars going away or coming back: the class that moves them,
+  // and a word to the app at that very moment (TransponoBars), so its own
+  // bar and adjustments arrow follow in the same frame instead of at its
+  // next read.
+  function tpSetBarsAway(away) {
+    const root = document.documentElement;
+    if (root.classList.contains('transpono-bars-away') === away) return;
+    root.classList.toggle('transpono-bars-away', away);
+    try {
+      if (window.TransponoBars && typeof window.TransponoBars.postMessage === 'function') {
+        window.TransponoBars.postMessage(away ? '1' : '0');
+      }
+    } catch (_) {}
+  }
   // Bars away while reading down a list page; never on a video page or while
   // typing in the search field.
   function syncBarsAway() {
@@ -805,7 +819,7 @@
       const away = window.__transponoScrollDir === 'down' && !typing &&
         window.location.pathname !== '/watch' &&
         !document.documentElement.classList.contains('transpono-mini');
-      document.documentElement.classList.toggle('transpono-bars-away', away);
+      tpSetBarsAway(away);
     } catch (_) {}
   }
   // The "you" page's top bar copies the background behind it: the page's
@@ -1244,7 +1258,7 @@
       const typing = !!field && !!field.matches &&
         field.matches('input, textarea, [contenteditable="true"]');
       const away = window.__transponoScrollDir === 'down' && !typing;
-      document.documentElement.classList.toggle('transpono-bars-away', away);
+      tpSetBarsAway(away);
       const nav = document.querySelector('ytmusic-nav-bar');
       const search = nav ? nav.querySelector('ytmusic-search-box') : null;
       const searchLeft = search ? search.getBoundingClientRect().left : 0;

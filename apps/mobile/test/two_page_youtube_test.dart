@@ -570,6 +570,10 @@ void main() {
         findsNothing,
       );
 
+      // The button shows once the page's bar has slid into place.
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pumpAndSettle();
+
       // No video chosen yet: the adjustments open all the same, saying
       // where the video or song will be.
       await tester.tap(button);
