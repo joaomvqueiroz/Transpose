@@ -304,7 +304,16 @@ const String _spotifyIosDressJs = r'''
         n + ' a[data-tp-on] span{font-weight:400!important}' +
         // The site's Premium offer card on the home page: the app has
         // none there (its home starts with the shortcuts).
-        '[data-testid="home-banner"]{display:none!important}';
+        '[data-testid="home-banner"]{display:none!important}' +
+        // Search: the category tiles as the app's (09/12/2026): 71 high
+        // instead of 92, the picture smaller with them, and no "browse
+        // all" heading over them.
+        '[data-testid^="browse-cards-section-container"]>a>div{height:71px!important;' +
+          'min-height:0!important;padding-bottom:0!important}' +
+        '[data-testid^="browse-cards-section-container"]>a img{width:64px!important;' +
+          'height:64px!important}' +
+        '[data-testid^="browse-cards-section-title"]{display:none!important}' +
+        '[data-testid="browse-cards-section-container-0"]{margin-top:24px!important}';
       document.head.appendChild(bar);
     }
     if (nav) {
