@@ -757,9 +757,7 @@ class _SpotifyLibraryScreenState extends State<SpotifyLibraryScreen> {
     // Media keep needing a user gesture to play (the default).
     final PlatformWebViewControllerCreationParams params =
         WebViewPlatform.instance is WebKitWebViewPlatform
-        ? WebKitWebViewControllerCreationParams(
-            allowsInlineMediaPlayback: true,
-          )
+        ? WebKitWebViewControllerCreationParams(allowsInlineMediaPlayback: true)
         : const PlatformWebViewControllerCreationParams();
     _controller = WebViewController.fromPlatformCreationParams(params);
     unawaited(_start());
@@ -953,6 +951,8 @@ class _SpotifyLibraryScreenState extends State<SpotifyLibraryScreen> {
               },
             ),
             const SizedBox(height: 8),
+            // Spotify's list keeps Spotify's own order: «Recentes».
+            const SpotifyLibrarySortRow(label: 'Recentes'),
           ],
           Expanded(
             child: IndexedStack(
@@ -1092,10 +1092,7 @@ class _SpotifyLibraryScreenState extends State<SpotifyLibraryScreen> {
     final String where = _path.isEmpty
         ? '-'
         : (_host == 'open.spotify.com' ? _path : '$_host$_path');
-    final String flags = [
-      if (_gate) 'gate',
-      if (_login) 'login',
-    ].join(' ');
+    final String flags = [if (_gate) 'gate', if (_login) 'login'].join(' ');
     final String text =
         'Diag: $where · $_box: $_rows linhas · playlists: $_playlists · '
         'itens: $_items${flags.isEmpty ? '' : ' · $flags'}';

@@ -140,6 +140,73 @@ class SpotifyLibraryChips extends StatelessWidget {
   }
 }
 
+/// The row under the chips, as the Spotify app's (09/12/2026): «⇅ Recentes»
+/// on the left (the order), the list/grid switch on the right. Without
+/// [onSort] or [onGrid] that part only says how the list is (Spotify's own
+/// list, in the desktop library, keeps Spotify's order).
+class SpotifyLibrarySortRow extends StatelessWidget {
+  const SpotifyLibrarySortRow({
+    super.key,
+    required this.label,
+    this.onSort,
+    this.grid = false,
+    this.onGrid,
+  });
+
+  final String label;
+  final VoidCallback? onSort;
+  final bool grid;
+  final VoidCallback? onGrid;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 44,
+      child: Row(
+        children: [
+          const SizedBox(width: 6),
+          InkWell(
+            key: const Key('spotifyLibrarySort'),
+            onTap: onSort,
+            borderRadius: BorderRadius.circular(16),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.swap_vert, size: 16, color: Colors.white),
+                  const SizedBox(width: 6),
+                  Text(
+                    label,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const Spacer(),
+          if (onGrid != null)
+            IconButton(
+              key: const Key('spotifyLibraryGrid'),
+              tooltip: grid ? 'Ver em lista' : 'Ver em grelha',
+              onPressed: onGrid,
+              icon: Icon(
+                grid ? Icons.view_list_rounded : Icons.grid_view_rounded,
+                size: 20,
+                color: Colors.white,
+              ),
+            ),
+          const SizedBox(width: 4),
+        ],
+      ),
+    );
+  }
+}
+
 /// Transpono's library for the Spotify source, in Spotify's own look: what
 /// the user followed, hearted or saved in the Spotify page.
 class SpotifyLibraryView extends StatefulWidget {
@@ -165,6 +232,9 @@ class SpotifyLibraryView extends StatefulWidget {
 
 class _SpotifyLibraryViewState extends State<SpotifyLibraryView> {
   SpotifyLibrarySegment _segment = SpotifyLibrarySegment.all;
+  // «Recentes» (as saved) or «Alfabética», and list or grid, as the app.
+  bool _alphabetical = false;
+  bool _grid = false;
 
   // Swiped away: out of the list at once, before the store says so.
   final Set<String> _dismissed = <String>{};
@@ -190,6 +260,12 @@ class _SpotifyLibraryViewState extends State<SpotifyLibraryView> {
                     !_dismissed.contains(item.url))
                   item,
             ];
+            if (_alphabetical) {
+              items.sort(
+                (SpotifyLibraryItem a, SpotifyLibraryItem b) =>
+                    a.name.toLowerCase().compareTo(b.name.toLowerCase()),
+              );
+            }
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -205,6 +281,12 @@ class _SpotifyLibraryViewState extends State<SpotifyLibraryView> {
                       setState(() => _segment = segment),
                 ),
                 const SizedBox(height: 8),
+                SpotifyLibrarySortRow(
+                  label: _alphabetical ? 'Alfabética' : 'Recentes',
+                  onSort: () => setState(() => _alphabetical = !_alphabetical),
+                  grid: _grid,
+                  onGrid: () => setState(() => _grid = !_grid),
+                ),
                 Expanded(
                   child: items.isEmpty
                       ? const Center(
@@ -221,6 +303,20 @@ class _SpotifyLibraryViewState extends State<SpotifyLibraryView> {
                             ),
                           ),
                         )
+                      : _grid
+                      ? GridView.builder(
+                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                          gridDelegate:
+                              const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 3,
+                                mainAxisSpacing: 16,
+                                crossAxisSpacing: 12,
+                                childAspectRatio: 0.72,
+                              ),
+                          itemCount: items.length,
+                          itemBuilder: (BuildContext context, int index) =>
+                              _tile(items[index]),
+                        )
                       : ListView.builder(
                           padding: const EdgeInsets.only(bottom: 16),
                           itemCount: items.length,
@@ -236,7 +332,7 @@ class _SpotifyLibraryViewState extends State<SpotifyLibraryView> {
     );
   }
 
-  Widget _cover(SpotifyLibraryItem item) {
+  Widget _cover(SpotifyLibraryItem item, {double size = 64}) {
     final bool round = item.kind == SpotifyLibraryKind.artist;
     final IconData fallback = switch (item.kind) {
       SpotifyLibraryKind.artist => Icons.person,
@@ -260,11 +356,44 @@ class _SpotifyLibraryViewState extends State<SpotifyLibraryView> {
                 placeholder,
           );
     return SizedBox(
-      width: 64,
-      height: 64,
+      width: size,
+      height: size,
       child: round
           ? ClipOval(child: image)
           : ClipRRect(borderRadius: BorderRadius.circular(4), child: image),
+    );
+  }
+
+  // A grid cell, as the app's grid: the cover filling the width, the name
+  // under it and the kind in grey.
+  Widget _tile(SpotifyLibraryItem item) {
+    return InkWell(
+      onTap: () => widget.onOpen(item),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AspectRatio(
+            aspectRatio: 1,
+            child: LayoutBuilder(
+              builder: (BuildContext context, BoxConstraints box) =>
+                  _cover(item, size: box.maxWidth),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            item.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(color: Colors.white, fontSize: 13),
+          ),
+          Text(
+            _kindLabel(item.kind),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(color: spotifySubdued, fontSize: 12),
+          ),
+        ],
+      ),
     );
   }
 
