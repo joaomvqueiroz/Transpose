@@ -843,6 +843,26 @@
     if (root.style.getPropertyValue('--tp-top') !== value) {
       root.style.setProperty('--tp-top', value);
     }
+    // Without viewport-fit=cover WebKit keeps the page under the clock
+    // (that strip painted black) even when the app lets it go up there.
+    try {
+      const meta = document.querySelector('meta[name="viewport"]');
+      if (meta) {
+        const content = meta.getAttribute('content') || '';
+        const has = /viewport-fit\s*=\s*cover/i.test(content);
+        if (top > 0 && !has) {
+          meta.setAttribute('content', content.replace(/,?\s*viewport-fit\s*=\s*\w+/i, '') +
+            ', viewport-fit=cover');
+        } else if (top <= 0 && has) {
+          meta.setAttribute('content', content.replace(/,?\s*viewport-fit\s*=\s*cover/i, ''));
+        }
+      } else if (top > 0 && document.head) {
+        const added = document.createElement('meta');
+        added.name = 'viewport';
+        added.content = 'width=device-width, initial-scale=1, viewport-fit=cover';
+        document.head.appendChild(added);
+      }
+    } catch (_) {}
   }
   function tpSetBarsAway(away) {
     const root = document.documentElement;
