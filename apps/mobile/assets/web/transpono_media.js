@@ -832,6 +832,18 @@
   // and a word to the app at that very moment (TransponoBars), so its own
   // bar and adjustments arrow follow in the same frame instead of at its
   // next read.
+  // The page goes up behind the clock (pageTopInset in the app): its top
+  // bar grows by that height and turns see-through (YouTube and YouTube
+  // Music alike).
+  function tpApplyTopInset() {
+    const top = Number(window.__transponoTop) || 0;
+    const root = document.documentElement;
+    root.classList.toggle('tp-under-status', top > 0);
+    const value = top > 0 ? top + 'px' : '0px';
+    if (root.style.getPropertyValue('--tp-top') !== value) {
+      root.style.setProperty('--tp-top', value);
+    }
+  }
   function tpSetBarsAway(away) {
     const root = document.documentElement;
     if (root.classList.contains('transpono-bars-away') === away) return;
@@ -1051,6 +1063,28 @@
       ytmusic-carousel-shelf-renderer ytmusic-responsive-list-item-renderer .left-items,
       ytmusic-carousel-shelf-renderer ytmusic-responsive-list-item-renderer ytmusic-thumbnail-renderer {
         width: 56px !important; height: 56px !important;
+      }
+      /* Behind the clock (tp-under-status, as on YouTube): the top bar
+         grows by the clock's height, the page under it; scrolled, its
+         background is see-through and blurred, and it leaves with the
+         clock's height too. In the app the songs pass under the clock. */
+      html.tp-under-status ytmusic-app-layout {
+        --ytmusic-nav-bar-height: calc(64px + var(--tp-top, 0px)) !important;
+      }
+      html.tp-under-status ytmusic-nav-bar {
+        padding-top: var(--tp-top, 0px) !important;
+        height: calc(64px + var(--tp-top, 0px)) !important;
+        box-sizing: border-box !important;
+      }
+      html.tp-under-status #nav-bar-background {
+        height: calc(65px + var(--tp-top, 0px)) !important;
+        background: rgba(3, 3, 3, .72) !important;
+        -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+        backdrop-filter: blur(24px) saturate(180%) !important;
+      }
+      html.tp-under-status.transpono-bars-away ytmusic-nav-bar,
+      html.tp-under-status.transpono-bars-away #nav-bar-background {
+        transform: translateY(calc(-80px - var(--tp-top, 0px))) !important;
       }
       /* "Abrir no app YouTube Music": never shown. */
       .tp-app-prompt,
@@ -1291,6 +1325,7 @@
       const field = document.activeElement;
       const typing = !!field && !!field.matches &&
         field.matches('input, textarea, [contenteditable="true"]');
+      tpApplyTopInset();
       const away = window.__transponoScrollDir === 'down' && !typing;
       tpSetBarsAway(away);
       const nav = document.querySelector('ytmusic-nav-bar');
@@ -1304,7 +1339,7 @@
       const homeInPage = placeHomeIcon(nav, topFree, topRight);
       if (nav) {
         const icon = nav.querySelector('.tp-home-icon');
-        if (icon) icon.style.top = '8px';
+        if (icon) icon.style.top = 'calc(8px + var(--tp-top, 0px))';
       }
       const picture = nav ? nav.querySelector('ytmusic-settings-button img') : null;
       const path = window.location.pathname;
@@ -1344,17 +1379,7 @@
       // site's bar stays in the page, working but unseen.
       document.documentElement.classList.toggle('tp-native-bar',
         window.__transponoNativeBar === true);
-      // The page goes up behind the clock (pageTopInset in the app): its
-      // top bar grows by that height and turns see-through.
-      {
-        const top = Number(window.__transponoTop) || 0;
-        const root = document.documentElement;
-        root.classList.toggle('tp-under-status', top > 0);
-        const value = top > 0 ? top + 'px' : '0px';
-        if (root.style.getPropertyValue('--tp-top') !== value) {
-          root.style.setProperty('--tp-top', value);
-        }
-      }
+      tpApplyTopInset();
       // The page reaches the screen's bottom edge (see pageToBottom in the
       // app): the floating bar sits 26 px above it, as in the YouTube app.
       document.documentElement.classList.toggle('tp-to-bottom',

@@ -790,7 +790,9 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
       Platform.isIOS &&
           nativeGlassBar.value &&
           !_browserOpenedFromPlayer &&
-          widget.youtubeHome?.host == 'm.youtube.com'
+          const {'m.youtube.com', 'music.youtube.com'}.contains(
+            widget.youtubeHome?.host,
+          )
       ? MediaQuery.viewPaddingOf(context).top
       : 0;
 
