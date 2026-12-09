@@ -198,12 +198,14 @@ class _TransponoLaunchGateState extends State<TransponoLaunchGate> {
 
 /// How long the opening video lasts: the splash stays up at least this long,
 /// so the video reaches the choice screen it ends on.
-const Duration transponoLaunchLength = Duration(milliseconds: 10800);
+const Duration transponoLaunchLength = Duration(milliseconds: 8900);
 
 /// The opening and the choice screen's background are one file
 /// (assets/branding/transpono_abertura_e_fundo.mp4, 1080×2340, 60 fps,
-/// without sound) and one player: the opening (0 to 10.8 s, starting on a
-/// close-up of the character's eye) plays once and runs straight into the
+/// without sound) and one player: the opening (0 to 8.9 s, starting on a
+/// close-up of the character's eye; one bob of the swaying character was
+/// cut and its loading bar fills twice as fast, 4.2 to 6.7 s) plays once and
+/// runs straight into the
 /// last 6 s, which repeat for as long as the choice screen is up. The
 /// artwork is an iPhone's shape (1080×1920 with its top and bottom edges
 /// drawn out), so covering the screen never crops the wordmark at the sides.
@@ -214,7 +216,7 @@ class TransponoOpeningPlayer extends ChangeNotifier {
 
   static const String video = 'assets/branding/transpono_abertura_e_fundo.mp4';
 
-  /// Where the repeated part starts: frame 648 (a key frame in the file, so
+  /// Where the repeated part starts: frame 534 (a key frame in the file, so
   /// going back to it is immediate).
   static const Duration loopStart = transponoLaunchLength;
 
@@ -282,7 +284,7 @@ class TransponoOpeningPlayer extends ChangeNotifier {
     }
   }
 
-  /// At the end of the file: back to 10.8 s, in the same player.
+  /// At the end of the file: back to 8.9 s, in the same player.
   void _watch() {
     final VideoPlayerController? player = _video;
     if (player == null || _returning) return;
@@ -307,10 +309,10 @@ class TransponoOpeningPlayer extends ChangeNotifier {
       await player.play();
       loops++;
       if (kDebugMode || const bool.fromEnvironment('TRANSPONO_WEB_DEBUG')) {
-        debugPrint('Transpono abertura: volta $loops aos 10,8 s');
+        debugPrint('Transpono abertura: volta $loops aos 8,9 s');
       }
     } on Object {
-      // The last frame stays (it is the same picture as at 10.8 s).
+      // The last frame stays (it is the same picture as at 8.9 s).
     } finally {
       _returning = false;
     }
