@@ -879,8 +879,34 @@ class WebViewYouTubeSession extends YouTubeBrowserSession {
     try {
       await controller.addJavaScriptChannel(
         'TransponoBars',
-        onMessageReceived: (_) {
+        onMessageReceived: (JavaScriptMessage message) {
           if (_disposed) return;
+          // Applied at once, before the full read: the app's bar, its
+          // adjustments arrow and its other buttons move in the same frame
+          // as the page's bars, never one late or both on screen.
+          if (publishesPageState) {
+            final bool away = message.message == '1';
+            pageScrolledDown.value = away;
+            final YouTubeBars? bars = pageYouTubeBars.value;
+            if (bars != null && (bars.hidden != away || bars.topAway != away)) {
+              pageYouTubeBars.value = (
+                pivot: bars.pivot,
+                pivotX: bars.pivotX,
+                topFree: bars.topFree,
+                topRight: bars.topRight,
+                hidden: away,
+                topAway: away,
+                homeInPage: bars.homeInPage,
+                searching: bars.searching,
+                shorts: bars.shorts,
+                music: bars.music,
+                avatar: bars.avatar,
+                tab: bars.tab,
+                dark: bars.dark,
+                top: bars.top,
+              );
+            }
+          }
           if (_refreshing) {
             _barsMovedDuringRead = true;
           } else {

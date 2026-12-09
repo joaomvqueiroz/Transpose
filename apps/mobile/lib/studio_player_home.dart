@@ -7280,7 +7280,7 @@ class _AfterBarSlideState extends State<_AfterBarSlide> {
   @override
   void initState() {
     super.initState();
-    _wait = Timer(const Duration(milliseconds: 230), () {
+    _wait = Timer(const Duration(milliseconds: 150), () {
       if (mounted) setState(() => _shown = true);
     });
   }
@@ -7296,7 +7296,7 @@ class _AfterBarSlideState extends State<_AfterBarSlide> {
     ignoring: !_shown,
     child: AnimatedOpacity(
       opacity: _shown ? 1 : 0,
-      duration: const Duration(milliseconds: 120),
+      duration: const Duration(milliseconds: 90),
       child: widget.child,
     ),
   );
