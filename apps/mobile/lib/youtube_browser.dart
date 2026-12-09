@@ -1475,6 +1475,7 @@ class WebViewYouTubeSession extends YouTubeBrowserSession {
         'window.__transponoIOS = '
         '${defaultTargetPlatform == TargetPlatform.iOS};'
         'window.__transponoNativeBar = ${nativeGlassBar.value};'
+        'window.__transponoToBottom = ${pageToBottom.value};'
         'window.__transponoBrowseOnly = $browseOnly;'
         'window.__transponoLowVideo = $lowVideo;'
         // iPhone's small window (experimental): only the playing video's

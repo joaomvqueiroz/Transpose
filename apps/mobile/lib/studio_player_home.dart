@@ -156,6 +156,7 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
   @override
   void initState() {
     super.initState();
+    pageToBottom.value = _pageToBottomNow;
     _applySystemBarsStyle();
     _importCleanup = Timer(const Duration(seconds: 20), _removeUnusedImports);
     _songMemory = Timer.periodic(
@@ -175,6 +176,7 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
     unawaited(
       GlassBar.checkAvailable().then((_) {
         if (!mounted || !nativeGlassBar.value) return;
+        pageToBottom.value = _pageToBottomNow;
         unawaited(_browse?.applyPageRoles());
         unawaited(_player.youtube?.applyPageRoles());
         setState(() {});
@@ -780,6 +782,13 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
 
   /// This studio browses YouTube Music.
   bool get _musicSource => widget.youtubeHome?.host == 'music.youtube.com';
+
+  /// See [pageToBottom]: YouTube itself on an iPhone without the system's
+  /// glass bar.
+  bool get _pageToBottomNow =>
+      Platform.isIOS &&
+      !nativeGlassBar.value &&
+      widget.youtubeHome?.host == 'm.youtube.com';
 
   /// The bottom bar stands on the player page too (two pages, a YouTube
   /// video open, upright, adjustments closed).
@@ -2842,7 +2851,8 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
             child: SafeArea(
               // iPhone's glass bar floats over the page, which goes down to
               // the edge of the screen behind it (as in the YouTube app).
-              bottom: !nativeGlassBar.value,
+              // Also YouTube itself on any iPhone (see pageToBottom).
+              bottom: !nativeGlassBar.value && !pageToBottom.value,
               child: _browserPage(
                 KeyedSubtree(
                   key: _browseKey,
@@ -3323,7 +3333,8 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
     final session = _browse ?? _player.youtube;
     // With iPhone's glass bar the page reaches the edge of the screen: what
     // the app draws at its bottom stays above the home indicator.
-    final double edge = nativeGlassBar.value && _twoPages
+    final double edge =
+        (nativeGlassBar.value || pageToBottom.value) && _twoPages
         ? MediaQuery.viewPaddingOf(context).bottom
         : 0;
     return Column(
@@ -3536,12 +3547,20 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
                 color: bars!.dark ? const Color(0xFF0F0F0F) : Colors.white,
               );
             }
-            return _ShortsBottomBar(
-              dark: bars!.dark,
-              avatar: bars.avatar,
-              onHome: () => open('/'),
-              onYou: () => open('/feed/library'),
-              onAdjustments: _openAdjustmentsFromBar,
+            // The page reaches the screen's edge (pageToBottom): the bar
+            // keeps above the home indicator, on its own colour.
+            return ColoredBox(
+              color: bars!.dark ? const Color(0xFF0F0F0F) : Colors.white,
+              child: Padding(
+                padding: EdgeInsets.only(bottom: edge),
+                child: _ShortsBottomBar(
+                  dark: bars.dark,
+                  avatar: bars.avatar,
+                  onHome: () => open('/'),
+                  onYou: () => open('/feed/library'),
+                  onAdjustments: _openAdjustmentsFromBar,
+                ),
+              ),
             );
           },
         ),

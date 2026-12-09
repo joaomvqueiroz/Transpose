@@ -52,6 +52,12 @@ typedef YouTubeBars = ({
 /// buttons in it stay out of sight.
 final ValueNotifier<bool> nativeGlassBar = ValueNotifier<bool>(false);
 
+/// iPhone without the system's glass, browsing YouTube itself: the page
+/// goes down to the screen's edge, behind the home indicator, and the
+/// site's floating bar sits 26 points above that edge, as the YouTube app's
+/// does (measured on the iPhone, 09/12/2026).
+final ValueNotifier<bool> pageToBottom = ValueNotifier<bool>(false);
+
 /// The home-screen search widget was tapped: the YouTube page opens its
 /// search field as soon as it is ready (set back to false when done).
 final ValueNotifier<bool> pendingPageSearch = ValueNotifier<bool>(false);

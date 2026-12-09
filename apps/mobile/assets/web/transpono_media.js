@@ -67,7 +67,7 @@
       ytm-feed-filter-chip-bar-renderer .chip-container.chip-container.chip-container.chip-container,
       ytm-feed-filter-chip-bar-renderer .transpono-tab {
         background: transparent !important; border: 0 !important;
-        border-radius: 18px !important; padding: 0 10.5px !important;
+        border-radius: 18px !important; padding: 0 10px !important;
         height: 36px !important; min-width: 0 !important;
         display: flex !important; align-items: center !important;
         color: var(--yt-spec-text-primary, #f1f1f1) !important;
@@ -116,7 +116,7 @@
         flex: 0 0 auto; display: flex; align-items: center;
         /* Measured on the YouTube app (09/12/2026): words 17.5 px apart,
            a touch larger than 16 px. */
-        height: 36px; margin: 0 -1.75px; padding: 0 10.5px;
+        height: 36px; margin: 0 -1.75px; padding: 0 10px;
         border: 0; border-radius: 18px; background: none;
         color: var(--yt-spec-text-primary, #f1f1f1);
         font: 400 16.6px/1 Roboto, Arial, sans-serif; box-sizing: border-box;
@@ -130,6 +130,20 @@
       html.tp-tabs-on ytm-feed-filter-chip-bar-renderer { visibility: hidden !important; }
       html.tp-tabs-on.tp-tabs-pad .page-container { padding-top: 48px !important; }
       html.transpono-bars-away .tp-tabs { transform: translateY(-110px) !important; }
+      /* Home, dark: the top bar and the tabs on #161616, as in the app; the
+         tab being shown with the app's faint red glow on its left. */
+      html.tp-home:not([data-transpono-theme="light"]) ytm-mobile-topbar-renderer#header-bar,
+      html.tp-home:not([data-transpono-theme="light"]) ytm-mobile-topbar-renderer#header-bar header,
+      html.tp-home:not([data-transpono-theme="light"]) ytm-feed-filter-chip-bar-renderer,
+      html.tp-home:not([data-transpono-theme="light"]) .tp-tabs {
+        background: #161616 !important;
+      }
+      html:not([data-transpono-theme="light"]) .tp-tabs .tp-tab[aria-selected="true"],
+      html:not([data-transpono-theme="light"]) ytm-feed-filter-chip-bar-renderer ytm-chip-cloud-chip-renderer[aria-selected="true"] .chip-container.chip-container.chip-container.chip-container {
+        background: radial-gradient(circle at 0% 0%, rgba(255, 40, 70, .22), rgba(255, 40, 70, 0) 55%),
+          rgba(255, 255, 255, .1) !important;
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07);
+      }
       html.tp-native-bar.tp-native-bar.tp-native-bar ytm-pivot-bar-renderer {
         opacity: 0 !important; pointer-events: none !important;
       }
@@ -325,8 +339,11 @@
       html.tp-ios[data-transpono-theme="light"] ytm-pivot-bar-renderer .pivot-bar-item-tab[aria-selected="true"] {
         background: rgba(0, 0, 0, .1) !important;
       }
+      html.tp-ios.tp-ios.tp-to-bottom ytm-pivot-bar-renderer {
+        bottom: 26px !important;
+      }
       html.tp-ios.transpono-bars-away ytm-pivot-bar-renderer {
-        transform: translateY(100px) !important;
+        transform: translateY(130px) !important;
       }
       /* The "you" page on iPhone, as the YouTube app has it now: a dark
          blue wash at the top, the handle and the "channel" button in pale
@@ -929,6 +946,11 @@
       ytmusic-carousel-shelf-basic-header-renderer .title.text {
         font-size: 20.5px !important; line-height: 26px !important;
       }
+      /* The song's screen: title, bar and buttons 20 px from the edges, as
+         in the app (the site keeps 32). */
+      ytmusic-player-page #player-controls {
+        margin-left: 20px !important; margin-right: 20px !important;
+      }
       ytmusic-carousel-shelf-renderer ytmusic-responsive-list-item-renderer {
         min-height: 72px !important;
       }
@@ -1228,10 +1250,18 @@
       // site's bar stays in the page, working but unseen.
       document.documentElement.classList.toggle('tp-native-bar',
         window.__transponoNativeBar === true);
+      // The page reaches the screen's bottom edge (see pageToBottom in the
+      // app): the floating bar sits 26 px above it, as in the YouTube app.
+      document.documentElement.classList.toggle('tp-to-bottom',
+        window.__transponoToBottom === true);
       // The Shorts page: the site's top bar floats over the video, with no
       // band of its own, like in the YouTube app.
       document.documentElement.classList.toggle('tp-shorts',
         /^\/shorts(\/|$)/.test(window.location.pathname));
+      // The home page: the YouTube app's top there is #161616, a shade
+      // lighter than the list under it (measured on the iPhone, 09/12/2026).
+      document.documentElement.classList.toggle('tp-home',
+        window.location.pathname === '/');
       ensureTopTabs();
       dressLibraryPage();
       shortsQuality();
@@ -1327,6 +1357,7 @@
             const own = root.style.getPropertyValue('--tp-bar-bg');
             if (own) return own.trim();
           }
+          if (!light && window.location.pathname === '/') return 'rgb(22, 22, 22)';
           return light ? 'rgb(255, 255, 255)' : 'rgb(15, 15, 15)';
         })(document.documentElement),
       };
