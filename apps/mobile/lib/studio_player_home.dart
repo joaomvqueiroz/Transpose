@@ -3334,8 +3334,7 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
     final session = _browse ?? _player.youtube;
     // With iPhone's glass bar the page reaches the edge of the screen: what
     // the app draws at its bottom stays above the home indicator.
-    final double edge =
-        (nativeGlassBar.value || pageToBottom.value) && _twoPages
+    final double edge = nativeGlassBar.value || pageToBottom.value
         ? MediaQuery.viewPaddingOf(context).bottom
         : 0;
     return Column(
@@ -6371,7 +6370,12 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
                   ),
                   child: _twoPages
                       ? _twoPageBrowse(media)
-                      : SafeArea(child: _browserPage(media)),
+                      : SafeArea(
+                          // The glass bar floats over the page, which goes
+                          // down to the screen's edge (as in the YouTube app).
+                          bottom: !nativeGlassBar.value && !pageToBottom.value,
+                          child: _browserPage(media),
+                        ),
                 )
               : SafeArea(
                   bottom: false,

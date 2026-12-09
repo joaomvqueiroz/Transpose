@@ -27,12 +27,20 @@ abstract final class GlassBar {
       }
       return null;
     });
-    try {
-      nativeGlassBar.value =
-          await _channel.invokeMethod<bool>('available') ?? false;
-    } on Object {
-      nativeGlassBar.value = false;
+    // The iPhone side may set up its channel a moment after the app
+    // starts: a few tries before giving up on the glass.
+    for (var attempt = 0; attempt < 5; attempt++) {
+      try {
+        nativeGlassBar.value =
+            await _channel.invokeMethod<bool>('available') ?? false;
+        return;
+      } on MissingPluginException {
+        await Future<void>.delayed(const Duration(milliseconds: 400));
+      } on Object {
+        break;
+      }
     }
+    nativeGlassBar.value = false;
   }
 
   static void attach(void Function(String name) onTap) => _onTap = onTap;

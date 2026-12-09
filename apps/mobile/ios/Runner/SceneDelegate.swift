@@ -17,6 +17,14 @@ class SceneDelegate: FlutterSceneDelegate {
       let windowScene = scene as? UIWindowScene
     else {
       super.scene(scene, willConnectTo: session, options: connectionOptions)
+      // WebKit builds (and Gecko builds whose engine did not start): the
+      // same system glass bar, on the storyboard's Flutter view. Without it
+      // the page's own CSS imitation was all the iPhone showed.
+      if let window = self.window,
+        let controller = window.rootViewController as? FlutterViewController
+      {
+        glassBar = TransponoGlassBar(window: window, messenger: controller.binaryMessenger)
+      }
       return
     }
     let engine = FlutterEngine(name: "transpono")
