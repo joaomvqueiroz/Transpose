@@ -204,7 +204,7 @@ const Duration transponoLaunchLength = Duration(milliseconds: 8900);
 /// (assets/branding/transpono_abertura_e_fundo.mp4, 1080×2340, 60 fps,
 /// without sound) and one player: the opening (0 to 8.9 s, starting on a
 /// close-up of the character's eye; one bob of the swaying character was
-/// cut and its loading bar fills twice as fast, 4.2 to 6.7 s) plays once and
+/// cut and its loading bar fills 1.5 times as fast, 4.0 to 7.4 s) plays once and
 /// runs straight into the
 /// last 6 s, which repeat for as long as the choice screen is up. The
 /// artwork is an iPhone's shape (1080×1920 with its top and bottom edges

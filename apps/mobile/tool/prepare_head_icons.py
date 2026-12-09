@@ -78,9 +78,9 @@ def main():
     colours = {}
     for name in ('day', 'night'):
         night = name == 'night'
-        icon, top, bottom = _compose(name, 1024, 0.74)
+        icon, top, bottom = _compose(name, 1024, 0.84)
         # Android cuts a circle (or another shape) out of the middle.
-        adaptive, _, _ = _compose(name, 1024, 0.56)
+        adaptive, _, _ = _compose(name, 1024, 0.59)
         colours[name] = '#%02X%02X%02X' % tuple(
             int(round(v)) for v in (top + bottom) / 2
         )
