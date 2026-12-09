@@ -65,15 +65,18 @@ class SpotifyLibraryHeader extends StatelessWidget {
             ),
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-          child: Text(
-            note,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: spotifySubdued, fontSize: 12),
+        // The Spotify app has no line under the title: only shown when
+        // there is something to say (the library kept on this phone).
+        if (note.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+            child: Text(
+              note,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: spotifySubdued, fontSize: 12),
+            ),
           ),
-        ),
       ],
     );
   }
@@ -93,8 +96,9 @@ class SpotifyLibraryChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // As the Spotify app's (measured 09/12/2026): 32 high, from 16, 8 apart.
     return SizedBox(
-      height: 36,
+      height: 32,
       child: ListView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -112,20 +116,20 @@ class SpotifyLibraryChips extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4),
       child: Material(
-        color: on ? spotifyGreen : const Color(0x1AFFFFFF),
+        color: on ? spotifyGreen : const Color(0xFF2A2A2A),
         shape: const StadiumBorder(),
         child: InkWell(
           customBorder: const StadiumBorder(),
           onTap: () => onSelected(segment),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Center(
               child: Text(
                 segment.label,
                 style: TextStyle(
                   color: on ? Colors.black : Colors.white,
                   fontSize: 14,
-                  fontWeight: FontWeight.w500,
+                  fontWeight: FontWeight.w400,
                 ),
               ),
             ),
@@ -151,7 +155,7 @@ class SpotifyLibraryView extends StatefulWidget {
   static const String emptyText =
       'Ainda não há nada na tua biblioteca. Toca em Seguir, ♡ ou Guardar no '
       'Spotify e aparece aqui.';
-  static const String title = 'A tua biblioteca';
+  static const String title = 'Sua Biblioteca';
   static const String localNote =
       'Guardada só neste telemóvel; não sincroniza com a conta Spotify.';
 
@@ -256,8 +260,8 @@ class _SpotifyLibraryViewState extends State<SpotifyLibraryView> {
                 placeholder,
           );
     return SizedBox(
-      width: 56,
-      height: 56,
+      width: 64,
+      height: 64,
       child: round
           ? ClipOval(child: image)
           : ClipRRect(borderRadius: BorderRadius.circular(4), child: image),
@@ -288,7 +292,8 @@ class _SpotifyLibraryViewState extends State<SpotifyLibraryView> {
       child: InkWell(
         onTap: () => widget.onOpen(item),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 6, 4, 6),
+          // The Spotify app's row: 80 high, a 64 cover, 12 to the text.
+          padding: const EdgeInsets.fromLTRB(16, 8, 4, 8),
           child: Row(
             children: [
               _cover(item),
@@ -305,17 +310,17 @@ class _SpotifyLibraryViewState extends State<SpotifyLibraryView> {
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 16,
-                        fontWeight: FontWeight.w500,
+                        fontWeight: FontWeight.w400,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 3),
                     Text(
                       subtitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: spotifySubdued,
-                        fontSize: 13,
+                        fontSize: 14,
                       ),
                     ),
                   ],

@@ -585,13 +585,14 @@ const String _desktopLibraryScript = r'''
           'width:100%!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important}',
         '.tp-root .tp-list{display:flex!important;flex-direction:column!important;grid-template-columns:none!important;' +
           'gap:0!important;width:100%!important;min-width:0!important;padding:0!important;margin:0!important}',
-        // Transpono's row (spotify_library_view.dart): padding 16/6/4/6, a
-        // 56 cover (radius 4, round for artists), 12 gap, name 16 w500
-        // white, 2 gap, subtitle 13 #b3b3b3, a 48 wide ⋯ button: 68 high.
+        // Transpono's row (spotify_library_view.dart), as the Spotify app's
+        // (09/12/2026): padding 16/8/4/8, a 64 cover (radius 4, round for
+        // artists), 12 gap, name 16 w400 white, subtitle 14 #b3b3b3, a 48
+        // wide ⋯ button: 80 high.
         '.tp-root .tp-row{display:flex!important;flex-direction:row!important;align-items:center!important;' +
           'justify-content:flex-start!important;width:100%!important;max-width:none!important;min-width:0!important;' +
-          'box-sizing:border-box!important;min-height:68px!important;' +
-          'padding:6px 4px 6px 16px!important;margin:0!important;border:0!important;border-radius:0!important;' +
+          'box-sizing:border-box!important;min-height:80px!important;' +
+          'padding:8px 4px 8px 16px!important;margin:0!important;border:0!important;border-radius:0!important;' +
           'grid-template-columns:none!important;gap:0!important;text-align:left!important;' +
           '-webkit-tap-highlight-color:rgba(255,255,255,0.08)}',
         // Rows the virtual list places itself keep its height (its stride):
@@ -620,8 +621,8 @@ const String _desktopLibraryScript = r'''
           'row-gap:2px!important}',
         '.tp-root .tp-multi>.tp-cover{grid-row:1 / span 2!important}',
         '.tp-root .tp-multi>:not(.tp-cover){grid-column:2!important;justify-self:stretch!important}',
-        '.tp-root .tp-cover{width:56px!important;height:56px!important;min-width:56px!important;' +
-          'max-width:56px!important;min-height:56px!important;max-height:56px!important;flex:0 0 56px!important;' +
+        '.tp-root .tp-cover{width:64px!important;height:64px!important;min-width:64px!important;' +
+          'max-width:64px!important;min-height:64px!important;max-height:64px!important;flex:0 0 64px!important;' +
           'margin:0 12px 0 0!important;padding:0!important;border-radius:4px!important;overflow:hidden!important;' +
           'position:relative!important;inset:auto!important;align-self:center!important}',
         '.tp-root .tp-cover.tp-round{border-radius:50%!important}',
@@ -642,9 +643,9 @@ const String _desktopLibraryScript = r'''
         '.tp-root .tp-name *,.tp-root .tp-sub *{display:inline!important;white-space:nowrap!important;' +
           'text-decoration:none!important;margin:0!important;padding:0!important;' +
           'font-family:-apple-system,system-ui,sans-serif!important}',
-        '.tp-root .tp-name,.tp-root .tp-name *{color:#fff!important;font-size:16px!important;font-weight:500!important;' +
+        '.tp-root .tp-name,.tp-root .tp-name *{color:#fff!important;font-size:16px!important;font-weight:400!important;' +
           'line-height:1.25!important}',
-        '.tp-root .tp-sub,.tp-root .tp-sub *{color:#b3b3b3!important;font-size:13px!important;font-weight:400!important;' +
+        '.tp-root .tp-sub,.tp-root .tp-sub *{color:#b3b3b3!important;font-size:14px!important;font-weight:400!important;' +
           'line-height:1.3!important}',
         '.tp-root .tp-sub[data-tp-pre]::before{content:attr(data-tp-pre)}',
         '.tp-root .tp-sub svg,.tp-root .tp-name svg{display:none!important}'
@@ -934,9 +935,10 @@ class _SpotifyLibraryScreenState extends State<SpotifyLibraryScreen> {
           // top gap is 12 under the segments).
           if (spotify) ...[
             const SizedBox(height: 12),
+            // As the Spotify app: the title alone.
             const SpotifyLibraryHeader(
               title: SpotifyLibraryScreen.title,
-              note: SpotifyLibraryScreen.note,
+              note: '',
             ),
             const SizedBox(height: 12),
             SpotifyLibraryChips(
