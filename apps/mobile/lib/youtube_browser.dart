@@ -695,6 +695,7 @@ class WebViewYouTubeSession extends YouTubeBrowserSession {
   int _backTick = 0;
   bool _disposed = false;
   bool _refreshing = false;
+  bool _barsMovedDuringRead = false;
   int _document = 0;
   int _snapshotRevision = -1;
   String? _pauseOnReadyVideoId;
@@ -879,7 +880,12 @@ class WebViewYouTubeSession extends YouTubeBrowserSession {
       await controller.addJavaScriptChannel(
         'TransponoBars',
         onMessageReceived: (_) {
-          if (!_disposed) unawaited(refresh());
+          if (_disposed) return;
+          if (_refreshing) {
+            _barsMovedDuringRead = true;
+          } else {
+            unawaited(refresh());
+          }
         },
       );
     } on Object {
@@ -1102,6 +1108,12 @@ class WebViewYouTubeSession extends YouTubeBrowserSession {
       // installs its own bridge. Keep navigation failures separate from this.
     } finally {
       _refreshing = false;
+      // The page's bars moved while this read was under way: read again at
+      // once, not at the next tick.
+      if (_barsMovedDuringRead && !_disposed) {
+        _barsMovedDuringRead = false;
+        unawaited(refresh());
+      }
     }
   }
 
@@ -1490,6 +1502,7 @@ class WebViewYouTubeSession extends YouTubeBrowserSession {
         '${defaultTargetPlatform == TargetPlatform.iOS};'
         'window.__transponoNativeBar = ${nativeGlassBar.value};'
         'window.__transponoToBottom = ${pageToBottom.value};'
+        'window.__transponoTop = ${browseOnly ? pageTopInset.value : 0};'
         'window.__transponoBrowseOnly = $browseOnly;'
         'window.__transponoLowVideo = $lowVideo;'
         // iPhone's small window (experimental): only the playing video's

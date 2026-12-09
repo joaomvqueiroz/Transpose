@@ -58,6 +58,12 @@ final ValueNotifier<bool> nativeGlassBar = ValueNotifier<bool>(false);
 /// does (measured on the iPhone, 09/12/2026).
 final ValueNotifier<bool> pageToBottom = ValueNotifier<bool>(false);
 
+/// iPhone, YouTube itself with the system's glass bar: the page also goes up
+/// behind the clock, by this many points (0: it starts under the clock).
+/// Its top bar then reaches the screen's top edge and is see-through, the
+/// page sliding under it blurred, as in the YouTube app.
+final ValueNotifier<double> pageTopInset = ValueNotifier<double>(0);
+
 /// The home-screen search widget was tapped: the YouTube page opens its
 /// search field as soon as it is ready (set back to false when done).
 final ValueNotifier<bool> pendingPageSearch = ValueNotifier<bool>(false);

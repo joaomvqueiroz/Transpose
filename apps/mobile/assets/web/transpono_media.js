@@ -144,6 +144,40 @@
           rgba(255, 255, 255, .1) !important;
         box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07);
       }
+      /* Behind the clock (tp-under-status): the top bar and the tabs reach
+         the screen's top edge and are see-through, the page passing under
+         them blurred, as in the YouTube app (09/12/2026). */
+      html.tp-under-status ytm-app { padding-top: calc(48px + var(--tp-top, 0px)) !important; }
+      html.tp-under-status ytm-mobile-topbar-renderer#header-bar {
+        height: calc(48px + var(--tp-top, 0px)) !important;
+        padding-top: var(--tp-top, 0px) !important; box-sizing: border-box !important;
+      }
+      html.tp-under-status .tp-tabs,
+      html.tp-under-status ytm-feed-filter-chip-bar-renderer {
+        top: calc(48px + var(--tp-top, 0px)) !important;
+      }
+      html.tp-under-status.transpono-bars-away ytm-mobile-topbar-renderer,
+      html.tp-under-status.transpono-bars-away ytm-feed-filter-chip-bar-renderer,
+      html.tp-under-status.transpono-bars-away .tp-tabs {
+        transform: translateY(calc(-110px - var(--tp-top, 0px))) !important;
+      }
+      html.tp-under-status:not([data-transpono-theme="light"]):not(.tp-shorts):not(.tp-library) ytm-mobile-topbar-renderer#header-bar,
+      html.tp-under-status:not([data-transpono-theme="light"]):not(.tp-shorts):not(.tp-library) .tp-tabs,
+      html.tp-under-status:not([data-transpono-theme="light"]):not(.tp-shorts):not(.tp-library) ytm-feed-filter-chip-bar-renderer {
+        background: rgba(18, 18, 18, .72) !important;
+        -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+        backdrop-filter: blur(24px) saturate(180%) !important;
+      }
+      html.tp-under-status[data-transpono-theme="light"]:not(.tp-shorts):not(.tp-library) ytm-mobile-topbar-renderer#header-bar,
+      html.tp-under-status[data-transpono-theme="light"]:not(.tp-shorts):not(.tp-library) .tp-tabs,
+      html.tp-under-status[data-transpono-theme="light"]:not(.tp-shorts):not(.tp-library) ytm-feed-filter-chip-bar-renderer {
+        background: rgba(255, 255, 255, .75) !important;
+        -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+        backdrop-filter: blur(24px) saturate(180%) !important;
+      }
+      html.tp-under-status ytm-mobile-topbar-renderer#header-bar header {
+        background: transparent !important;
+      }
       html.tp-native-bar.tp-native-bar.tp-native-bar ytm-pivot-bar-renderer {
         opacity: 0 !important; pointer-events: none !important;
       }
@@ -1310,6 +1344,17 @@
       // site's bar stays in the page, working but unseen.
       document.documentElement.classList.toggle('tp-native-bar',
         window.__transponoNativeBar === true);
+      // The page goes up behind the clock (pageTopInset in the app): its
+      // top bar grows by that height and turns see-through.
+      {
+        const top = Number(window.__transponoTop) || 0;
+        const root = document.documentElement;
+        root.classList.toggle('tp-under-status', top > 0);
+        const value = top > 0 ? top + 'px' : '0px';
+        if (root.style.getPropertyValue('--tp-top') !== value) {
+          root.style.setProperty('--tp-top', value);
+        }
+      }
       // The page reaches the screen's bottom edge (see pageToBottom in the
       // app): the floating bar sits 26 px above it, as in the YouTube app.
       document.documentElement.classList.toggle('tp-to-bottom',
@@ -1457,7 +1502,9 @@
       // A scroller seen for the first time starts from its top, so the
       // very first scroll already counts.
       const before = lastTop.has(target) ? lastTop.get(target) : 0;
-      if (Math.abs(top - before) < 12) return;
+      // Down needs a little travel (12 px) before the bars leave; up brings
+      // them back at the first few pixels, as in the YouTube app.
+      if (Math.abs(top - before) < (top < before ? 4 : 12)) return;
       lastTop.set(target, top);
       const direction = top > before && top > 40 ? 'down' : 'up';
       if (direction === window.__transponoScrollDir) return;

@@ -783,6 +783,17 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
   /// This studio browses YouTube Music.
   bool get _musicSource => widget.youtubeHome?.host == 'music.youtube.com';
 
+  /// See [pageTopInset]: the clock's height while browsing YouTube itself
+  /// on an iPhone with the system's glass bar (the app's own row with the
+  /// close button is not over the page then); 0 otherwise.
+  double get _pageTopInsetNow =>
+      Platform.isIOS &&
+          nativeGlassBar.value &&
+          !_browserOpenedFromPlayer &&
+          widget.youtubeHome?.host == 'm.youtube.com'
+      ? MediaQuery.viewPaddingOf(context).top
+      : 0;
+
   /// See [pageToBottom]: YouTube itself on an iPhone without the system's
   /// glass bar.
   bool get _pageToBottomNow =>
@@ -2845,10 +2856,21 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
     builder: (context, box) {
       final screen = Size(box.maxWidth, box.maxHeight);
       final padding = MediaQuery.paddingOf(context);
+      final double top = _pageTopInsetNow;
+      if (pageTopInset.value != top) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (pageTopInset.value == top) return;
+          pageTopInset.value = top;
+          unawaited(_browse?.applyPageRoles());
+        });
+      }
       return Stack(
         children: [
           Positioned.fill(
             child: SafeArea(
+              // Behind the clock too (pageTopInset): the page's own
+              // see-through top bar covers it, as in the YouTube app.
+              top: _pageTopInsetNow == 0,
               // iPhone's glass bar floats over the page, which goes down to
               // the edge of the screen behind it (as in the YouTube app).
               // Also YouTube itself on any iPhone (see pageToBottom).
