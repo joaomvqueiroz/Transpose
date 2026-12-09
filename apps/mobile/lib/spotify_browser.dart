@@ -258,10 +258,11 @@ const String _spotifyHomeButtonJs = r'''
 /// - The «Buscar» tab gets the start-screen button at its top too, as
 ///   «Início» has it beside the gear.
 /// - Spotify's bottom tabs (Início, Buscar, Sua Biblioteca, Ajustes) wear
-///   the YouTube app's bar: dark, a thin line on top, the icon over a small
-///   label, white for the open tab and grey for the others. Its height
-///   stays the 56 px set above, so Spotify's player bar over it does not
-///   move.
+///   the Spotify app's bar (measured on the iPhone, 09/12/2026): the page
+///   fades into #121212 with no line on top, a 24 px icon with a 10 px
+///   label 10 px under it, white for the open tab and #b3b3b3 for the
+///   others. Its height stays the 56 px set above, so Spotify's player bar
+///   over it does not move.
 const String _spotifyIosDressJs = r'''
   if (window.__transponoIosDress === true) {
     const onSearch = /^\/search(\/|$)/.test(location.pathname);
@@ -289,18 +290,18 @@ const String _spotifyIosDressJs = r'''
       bar.id = 'transpono-yt-nav';
       const n = '[data-testid="bottom-tab-navigation"]';
       bar.textContent =
-        n + '{background:#0f0f0f!important;background-image:none!important;' +
-          'border-top:1px solid rgba(255,255,255,.12)!important;box-shadow:none!important}' +
+        n + '{background:linear-gradient(180deg,rgba(18,18,18,.88),#121212 45%)!important;' +
+          'border-top:0!important;box-shadow:none!important}' +
         n + '>div{background:transparent!important;background-image:none!important}' +
         n + ' a{display:flex!important;flex-direction:column!important;align-items:center!important;' +
-          'justify-content:center!important;gap:3px!important;padding:0!important;' +
-          'color:#aaaaaa!important;text-decoration:none!important}' +
+          'justify-content:center!important;gap:8px!important;padding:0!important;' +
+          'color:#b3b3b3!important;text-decoration:none!important}' +
         n + ' a svg{width:24px!important;height:24px!important;fill:currentColor!important;' +
           'color:inherit!important;margin:0!important}' +
         n + ' a span{font-size:10px!important;line-height:12px!important;font-weight:400!important;' +
           'letter-spacing:0!important;color:inherit!important;margin:0!important;padding:0!important}' +
         n + ' a[data-tp-on]{color:#ffffff!important}' +
-        n + ' a[data-tp-on] span{font-weight:500!important}';
+        n + ' a[data-tp-on] span{font-weight:400!important}';
       document.head.appendChild(bar);
     }
     if (nav) {

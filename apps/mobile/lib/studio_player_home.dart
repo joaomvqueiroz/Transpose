@@ -3185,9 +3185,10 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
     final String song = dash > 0 ? title.substring(0, dash) : title;
     final String artist = dash > 0 ? title.substring(dash + 3) : '';
     final String videoId = _player.youtube?.media.videoId ?? '';
-    // The bottom bar under it: iPhone's glass (52 high, 34 from the edge)
-    // or the flat bar drawn by the app (48).
-    final double barHeight = nativeGlassBar.value ? 52 + 22 : 48;
+    // The bottom bar under it: iPhone's glass (60 high, 26 above the
+    // screen's edge, as the YouTube app's) or the flat bar drawn by the
+    // app (48).
+    final double barHeight = nativeGlassBar.value ? 60 + 18 : 48;
     const Color ink = Color(0xFFF1F1F1);
     return [
       // The player's page stays alive (it plays the song), out of sight.
@@ -6840,13 +6841,15 @@ class _ShortsBottomBar extends StatelessWidget {
       return Container(
         key: const Key('shortsBottomBar'),
         color: dark ? const Color(0xFF0F0F0F) : Colors.white,
-        padding: const EdgeInsets.fromLTRB(24, 6, 24, 10),
+        // As the YouTube app's bar (measured on the iPhone, 09/12/2026):
+        // 35 from each side, 60 tall.
+        padding: const EdgeInsets.fromLTRB(35, 4, 35, 4),
         child: Container(
-          height: 52,
-          padding: const EdgeInsets.symmetric(horizontal: 4),
+          height: 60,
+          padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 6),
           decoration: BoxDecoration(
             color: dark ? const Color(0xFF121212) : const Color(0xFFF7F7F7),
-            borderRadius: BorderRadius.circular(26),
+            borderRadius: BorderRadius.circular(30),
             border: Border.all(
               color: dark ? const Color(0x1FFFFFFF) : const Color(0x1F000000),
             ),
@@ -6887,7 +6890,7 @@ class _ShortsBottomBar extends StatelessWidget {
             color: pill && onShorts == null
                 ? (dark ? const Color(0x29FFFFFF) : const Color(0x1A000000))
                 : Colors.transparent,
-            borderRadius: BorderRadius.circular(21),
+            borderRadius: BorderRadius.circular(24),
           ),
           child: _BarShapeButton(
             tooltip: 'Shorts',
@@ -6910,12 +6913,12 @@ class _ShortsBottomBar extends StatelessWidget {
           tooltip: 'Tu',
           onPressed: onYou,
           icon: avatar.isEmpty
-              ? Icon(Icons.account_circle_outlined, size: 28, color: ink)
+              ? Icon(Icons.account_circle_outlined, size: 26, color: ink)
               : ClipOval(
                   child: Image.network(
                     avatar,
-                    width: 26,
-                    height: 26,
+                    width: 24,
+                    height: 24,
                     fit: BoxFit.cover,
                     errorBuilder: (context, error, stack) => Icon(
                       Icons.account_circle_outlined,
@@ -6950,7 +6953,8 @@ class _BarShapeButton extends StatelessWidget {
     tooltip: tooltip,
     onPressed: onPressed ?? () {},
     icon: CustomPaint(
-      size: const Size(28, 28),
+      // 24, as the YouTube app's icons.
+      size: const Size(24, 24),
       painter: _ShapePainter(shape, color),
     ),
   );

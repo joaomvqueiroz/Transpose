@@ -127,29 +127,32 @@ final class TransponoGlassBar: NSObject {
     glass.transform = CGAffineTransform(translationX: 0, y: 90)
     window.addSubview(glass)
     let safe = window.safeAreaLayoutGuide
+    // As the YouTube app's bar (measured on the iPhone, 09/12/2026): 35
+    // points from each side, 60 tall, its bottom 26 points above the
+    // screen's edge (a little into the home indicator's band).
     NSLayoutConstraint.activate([
-      glass.leadingAnchor.constraint(equalTo: safe.leadingAnchor, constant: 34),
-      glass.trailingAnchor.constraint(equalTo: safe.trailingAnchor, constant: -34),
-      glass.bottomAnchor.constraint(equalTo: safe.bottomAnchor, constant: -10),
-      glass.heightAnchor.constraint(equalToConstant: 52),
+      glass.leadingAnchor.constraint(equalTo: safe.leadingAnchor, constant: 35),
+      glass.trailingAnchor.constraint(equalTo: safe.trailingAnchor, constant: -35),
+      glass.bottomAnchor.constraint(equalTo: window.bottomAnchor, constant: -26),
+      glass.heightAnchor.constraint(equalToConstant: 60),
     ])
     let row = UIStackView()
     row.axis = .horizontal
     row.distribution = .fillEqually
-    row.spacing = 4
+    row.spacing = 10
     row.translatesAutoresizingMaskIntoConstraints = false
     glass.contentView.addSubview(row)
     glass.contentView.isUserInteractionEnabled = true
     NSLayoutConstraint.activate([
-      row.leadingAnchor.constraint(equalTo: glass.contentView.leadingAnchor, constant: 4),
-      row.trailingAnchor.constraint(equalTo: glass.contentView.trailingAnchor, constant: -4),
-      row.topAnchor.constraint(equalTo: glass.contentView.topAnchor, constant: 4),
-      row.bottomAnchor.constraint(equalTo: glass.contentView.bottomAnchor, constant: -4),
+      row.leadingAnchor.constraint(equalTo: glass.contentView.leadingAnchor, constant: 5),
+      row.trailingAnchor.constraint(equalTo: glass.contentView.trailingAnchor, constant: -5),
+      row.topAnchor.constraint(equalTo: glass.contentView.topAnchor, constant: 6),
+      row.bottomAnchor.constraint(equalTo: glass.contentView.bottomAnchor, constant: -6),
     ])
     for name in TransponoGlassBar.names {
       let button = UIButton(type: .system)
       button.tintColor = .label
-      button.layer.cornerRadius = 22
+      button.layer.cornerRadius = 24
       button.layer.cornerCurve = .continuous
       button.imageView?.contentMode = .scaleAspectFit
       button.addAction(
@@ -164,7 +167,7 @@ final class TransponoGlassBar: NSObject {
   private func symbol(_ name: String) -> UIImage? {
     UIImage(
       systemName: name,
-      withConfiguration: UIImage.SymbolConfiguration(pointSize: 20, weight: .medium))
+      withConfiguration: UIImage.SymbolConfiguration(pointSize: 19, weight: .medium))
   }
 
   private func refreshIcons() {

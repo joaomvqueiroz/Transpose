@@ -62,16 +62,16 @@
       }
       ytm-feed-filter-chip-bar-renderer ytm-chip-cloud-chip-renderer,
       ytm-feed-filter-chip-bar-renderer .transpono-tab {
-        margin: 0 -1px !important; padding: 0 !important;
+        margin: 0 -1.75px !important; padding: 0 !important;
       }
       ytm-feed-filter-chip-bar-renderer .chip-container.chip-container.chip-container.chip-container,
       ytm-feed-filter-chip-bar-renderer .transpono-tab {
         background: transparent !important; border: 0 !important;
-        border-radius: 18px !important; padding: 0 11px !important;
+        border-radius: 18px !important; padding: 0 10.5px !important;
         height: 36px !important; min-width: 0 !important;
         display: flex !important; align-items: center !important;
         color: var(--yt-spec-text-primary, #f1f1f1) !important;
-        font-size: 16px !important; font-weight: 400 !important;
+        font-size: 16.6px !important; font-weight: 400 !important;
         white-space: nowrap; box-sizing: border-box !important;
       }
       /* The row is a line of inline blocks: the extra tab stays in it. */
@@ -105,7 +105,8 @@
         position: fixed; left: 0; right: 0; top: 48px; height: 48px;
         z-index: 3; display: flex; align-items: center;
         overflow-x: auto; overflow-y: hidden; white-space: nowrap;
-        padding: 0 6px; box-sizing: border-box;
+        /* The first tab starts 16 px from the edge, as in the app. */
+        padding: 0 6px 0 17.75px; box-sizing: border-box;
         background: var(--yt-spec-base-background, #0f0f0f);
         transition: transform .22s ease;
         scrollbar-width: none;
@@ -113,10 +114,12 @@
       .tp-tabs::-webkit-scrollbar { display: none; }
       .tp-tabs .tp-tab {
         flex: 0 0 auto; display: flex; align-items: center;
-        height: 36px; margin: 0 -1px; padding: 0 11px;
+        /* Measured on the YouTube app (09/12/2026): words 17.5 px apart,
+           a touch larger than 16 px. */
+        height: 36px; margin: 0 -1.75px; padding: 0 10.5px;
         border: 0; border-radius: 18px; background: none;
         color: var(--yt-spec-text-primary, #f1f1f1);
-        font: 400 16px/1 Roboto, Arial, sans-serif; box-sizing: border-box;
+        font: 400 16.6px/1 Roboto, Arial, sans-serif; box-sizing: border-box;
       }
       .tp-tabs .tp-tab[aria-selected="true"] {
         background: rgba(255, 255, 255, .12);
@@ -266,10 +269,12 @@
       /* iPhone, like the YouTube app there: the bottom bar is a floating
          pill, the tab being shown stands on a lighter patch, and the "you"
          page is plain dark with outlined buttons. */
+      /* Measured on the YouTube app (09/12/2026): 35 px from each side,
+         60 px tall, as low as the page goes. */
       html.tp-ios.tp-ios ytm-pivot-bar-renderer {
-        left: 24px !important; right: 24px !important; width: auto !important;
-        bottom: 10px !important; height: 52px !important;
-        padding: 0 4px !important; border-radius: 26px !important;
+        left: 35px !important; right: 35px !important; width: auto !important;
+        bottom: 0 !important; height: 60px !important;
+        padding: 0 !important; border-radius: 30px !important;
         /* Glass: the page shows through, blurred, with a light rim. */
         border: 1px solid rgba(255, 255, 255, .18) !important;
         background: transparent !important;
@@ -285,13 +290,13 @@
         content: ''; position: absolute; z-index: -1; pointer-events: none;
       }
       html.tp-ios ytm-pivot-bar-renderer::after {
-        inset: 5px; border-radius: 21px;
+        inset: 5px; border-radius: 25px;
         background: rgba(30, 30, 30, .45);
         -webkit-backdrop-filter: blur(22px) saturate(180%);
         backdrop-filter: blur(22px) saturate(180%);
       }
       html.tp-ios ytm-pivot-bar-renderer::before {
-        inset: 0; border-radius: 26px; padding: 5px;
+        inset: 0; border-radius: 30px; padding: 5px;
         background: linear-gradient(180deg, rgba(255, 255, 255, .22),
           rgba(255, 255, 255, .04) 45%, rgba(255, 255, 255, .14));
         -webkit-backdrop-filter: blur(3px) brightness(1.35) saturate(220%) contrast(1.15);
@@ -307,8 +312,12 @@
         border-color: rgba(0, 0, 0, .1) !important;
       }
       html.tp-ios ytm-pivot-bar-renderer .pivot-bar-item-tab {
-        height: 42px !important; margin: 4px 2px !important;
-        border-radius: 21px !important;
+        height: 48px !important; margin: 6px 5px !important;
+        border-radius: 24px !important;
+      }
+      /* The app's icons are 24 px. */
+      html.tp-ios ytm-pivot-bar-renderer c3-icon {
+        width: 24px !important; height: 24px !important;
       }
       html.tp-ios ytm-pivot-bar-renderer .pivot-bar-item-tab[aria-selected="true"] {
         background: rgba(255, 255, 255, .16) !important;
@@ -317,7 +326,7 @@
         background: rgba(0, 0, 0, .1) !important;
       }
       html.tp-ios.transpono-bars-away ytm-pivot-bar-renderer {
-        transform: translateY(90px) !important;
+        transform: translateY(100px) !important;
       }
       /* The "you" page on iPhone, as the YouTube app has it now: a dark
          blue wash at the top, the handle and the "channel" button in pale
@@ -355,9 +364,28 @@
       html.tp-ios.tp-library .ytm-rich-list-header-title {
         font-size: 18px !important; line-height: 24px !important;
       }
-      /* The logo a touch smaller, as in the app. */
-      html.tp-ios ytm-home-logo c3-icon {
-        transform: scale(.9); transform-origin: left center;
+      /* The logo as in the YouTube app on the iPhone (measured side by side
+         on 09/12/2026): full size (93 px wide), 16 px from the edge. */
+      html.tp-ios ytm-home-logo c3-icon.mobile-topbar-logo {
+        padding: 0 16px !important;
+      }
+      /* Video cards (search results, feeds), as the app draws them: a 36 px
+         channel picture, the title at 16 px medium on 20 px lines, and the
+         menu as three dots lying down. */
+      html.tp-ios ytm-media-item .media-channel ytm-profile-icon,
+      html.tp-ios ytm-media-item .media-channel img.ytProfileIconImage {
+        width: 36px !important; height: 36px !important;
+      }
+      html.tp-ios ytm-media-item .media-channel { width: 36px !important; }
+      html.tp-ios ytm-media-item .media-item-info { margin-left: 8px !important; }
+      html.tp-ios ytm-media-item h3.media-item-headline,
+      html.tp-ios ytm-media-item h3.media-item-headline .ytAttributedStringHost {
+        font-size: 16px !important; line-height: 20px !important;
+        font-weight: 500 !important;
+      }
+      html.tp-ios ytm-media-item h3.media-item-headline { max-height: 40px !important; }
+      html.tp-ios ytm-media-item .media-item-menu c3-icon {
+        transform: rotate(90deg);
       }
       /* The "you" page dressed like the YouTube app's: a teal wash at the
          top, an accounts pill instead of the logo, the name large, a light
@@ -882,6 +910,31 @@
       ytmusic-player-page[player-page-ui-state="FULL_PLAYER_VIEW"]:not([player-ui-state="PLAYER_BAR_ONLY"]) #music-player-wrapper,
       ytmusic-player-page[player-page-ui-state="FULL_PLAYER_VIEW"]:not([player-ui-state="PLAYER_BAR_ONLY"]) #player-controls {
         transform: translateY(var(--tp-player-drop, 0px)) !important;
+      }
+      /* Like the YouTube Music app on the iPhone (measured side by side on
+         09/12/2026): no menu button, the logo 16 px from the edge, the
+         chips right under the top bar (32 px tall, a lighter wash), shelf
+         titles at about 20 px, and list rows 72 px tall with 56 px
+         covers. */
+      ytmusic-nav-bar #guide-button { display: none !important; }
+      ytmusic-browse-response ytmusic-chip-cloud-chip-renderer {
+        padding: 0 !important;
+      }
+      ytmusic-browse-response ytmusic-chip-cloud-renderer {
+        height: auto !important;
+      }
+      ytmusic-browse-response ytmusic-chip-cloud-chip-renderer a {
+        height: 32px !important; background: rgba(255, 255, 255, .15) !important;
+      }
+      ytmusic-carousel-shelf-basic-header-renderer .title.text {
+        font-size: 20.5px !important; line-height: 26px !important;
+      }
+      ytmusic-carousel-shelf-renderer ytmusic-responsive-list-item-renderer {
+        min-height: 72px !important;
+      }
+      ytmusic-carousel-shelf-renderer ytmusic-responsive-list-item-renderer .left-items,
+      ytmusic-carousel-shelf-renderer ytmusic-responsive-list-item-renderer ytmusic-thumbnail-renderer {
+        width: 56px !important; height: 56px !important;
       }
       /* "Abrir no app YouTube Music": never shown. */
       .tp-app-prompt,
