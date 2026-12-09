@@ -790,9 +790,8 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
       Platform.isIOS &&
           nativeGlassBar.value &&
           !_browserOpenedFromPlayer &&
-          const {'m.youtube.com', 'music.youtube.com'}.contains(
-            widget.youtubeHome?.host,
-          )
+          // No home given: YouTube itself (m.youtube.com).
+          const {'m.youtube.com', 'music.youtube.com'}.contains(_songPlace)
       ? MediaQuery.viewPaddingOf(context).top
       : 0;
 
@@ -801,7 +800,7 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
   bool get _pageToBottomNow =>
       Platform.isIOS &&
       !nativeGlassBar.value &&
-      widget.youtubeHome?.host == 'm.youtube.com';
+      _songPlace == 'm.youtube.com';
 
   /// The bottom bar stands on the player page too (two pages, a YouTube
   /// video open, upright, adjustments closed).

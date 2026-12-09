@@ -842,6 +842,27 @@
   function tpApplyTopInset() {
     const top = Number(window.__transponoTop) || 0;
     const root = document.documentElement;
+    // With the bars away the clock still has a dark strip behind it, as in
+    // the YouTube and YouTube Music apps (never the list running under the
+    // clock's digits).
+    if (top > 0 && !document.getElementById('tp-status-band-style')) {
+      const band = document.createElement('style');
+      band.id = 'tp-status-band-style';
+      band.textContent = `
+        html.tp-under-status body::after {
+          content: ""; position: fixed; left: 0; right: 0; top: 0;
+          height: var(--tp-top, 0px); z-index: 2147482000; pointer-events: none;
+          background: rgba(3, 3, 3, .82);
+          -webkit-backdrop-filter: blur(24px) saturate(180%);
+          backdrop-filter: blur(24px) saturate(180%);
+          opacity: 0; transition: opacity .22s ease;
+        }
+        html.tp-under-status[data-transpono-theme="light"] body::after {
+          background: rgba(255, 255, 255, .82);
+        }
+        html.tp-under-status.transpono-bars-away:not(.tp-shorts) body::after { opacity: 1; }`;
+      (document.head || document.documentElement).appendChild(band);
+    }
     root.classList.toggle('tp-under-status', top > 0);
     const value = top > 0 ? top + 'px' : '0px';
     if (root.style.getPropertyValue('--tp-top') !== value) {
