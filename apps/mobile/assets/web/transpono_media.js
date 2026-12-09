@@ -172,6 +172,12 @@
         -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
         backdrop-filter: blur(24px) saturate(180%) !important;
       }
+      /* Home with the first video's glow behind: the bars let more of it
+         through, as the app's. */
+      html.tp-ambient-on.tp-under-status:not(.transpono-bars-away) ytm-mobile-topbar-renderer#header-bar,
+      html.tp-ambient-on.tp-under-status:not(.transpono-bars-away) .tp-tabs {
+        background: rgba(18, 18, 18, .45) !important;
+      }
       html.tp-under-status[data-transpono-theme="light"]:not(.tp-shorts):not(.tp-library) ytm-mobile-topbar-renderer#header-bar,
       html.tp-under-status[data-transpono-theme="light"]:not(.tp-shorts):not(.tp-library) .tp-tabs,
       html.tp-under-status[data-transpono-theme="light"]:not(.tp-shorts):not(.tp-library) ytm-feed-filter-chip-bar-renderer {
@@ -1416,6 +1422,40 @@
       return null;
     }
   }
+  // The YouTube app tints the top of its home with the first video's
+  // colours. The page cannot read a picture's colours, so the first
+  // video's picture itself, much blurred and faint, sits behind the
+  // see-through top bar (and scrolls away with the page).
+  function homeAmbient() {
+    const root = document.documentElement;
+    let glow = document.getElementById('tp-ambient');
+    const on = root.classList.contains('tp-home') &&
+      root.classList.contains('tp-under-status') &&
+      root.getAttribute('data-transpono-theme') !== 'light';
+    if (!on) {
+      if (glow) glow.remove();
+      root.classList.remove('tp-ambient-on');
+      return;
+    }
+    const picture = [...document.querySelectorAll('img[src*="i.ytimg.com/vi/"]')]
+      .find(img => img.getBoundingClientRect().width > 100);
+    if (!picture) return;
+    if (!glow) {
+      glow = document.createElement('div');
+      glow.id = 'tp-ambient';
+      glow.setAttribute('aria-hidden', 'true');
+      glow.style.cssText = 'position:absolute;left:-40px;right:-40px;top:-40px;' +
+        'height:calc(var(--tp-top, 0px) + 136px);z-index:2;pointer-events:none;' +
+        'background-size:cover;background-position:center;opacity:.55;' +
+        'filter:blur(40px) saturate(160%);' +
+        '-webkit-mask-image:linear-gradient(#000 60%, transparent);' +
+        'mask-image:linear-gradient(#000 60%, transparent);';
+      document.body.appendChild(glow);
+    }
+    const url = 'url("' + picture.src.replace(/"/g, '') + '")';
+    if (glow.style.backgroundImage !== url) glow.style.backgroundImage = url;
+    root.classList.add('tp-ambient-on');
+  }
   // Where the page's own bars are, for the app's buttons that sit in them.
   // Measured from the layout (offset*), so a bar that is sliding in or out
   // reports its resting place.
@@ -1444,6 +1484,7 @@
       // lighter than the list under it (measured on the iPhone, 09/12/2026).
       document.documentElement.classList.toggle('tp-home',
         window.location.pathname === '/');
+      homeAmbient();
       ensureTopTabs();
       dressLibraryPage();
       shortsQuality();
