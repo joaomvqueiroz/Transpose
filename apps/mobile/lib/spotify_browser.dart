@@ -274,7 +274,9 @@ const String _spotifyIosDressJs = r'''
         searchHome.dataset.transpono = 'search-home';
         searchHome.setAttribute('aria-label', 'Voltar ao ecrã inicial');
         searchHome.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24">' + grid + '</svg>';
-        searchHome.style.cssText = 'position:fixed;top:calc(env(safe-area-inset-top, 0px) + 10px);' +
+        // In the title's row, scrolling away with it (the search field
+        // sticks where this button would be).
+        searchHome.style.cssText = 'position:absolute;top:calc(env(safe-area-inset-top, 0px) + 10px);' +
           'right:12px;z-index:30;width:40px;height:40px;display:flex;align-items:center;' +
           'justify-content:center;border:0;border-radius:50%;padding:0;margin:0;' +
           'background:transparent;color:#fff;-webkit-tap-highlight-color:transparent;';
@@ -305,13 +307,22 @@ const String _spotifyIosDressJs = r'''
         // The site's Premium offer card on the home page: the app has
         // none there (its home starts with the shortcuts).
         '[data-testid="home-banner"]{display:none!important}' +
-        // Search: the category tiles as the app's (09/12/2026): 71 high
-        // instead of 92, the picture smaller with them, and no "browse
-        // all" heading over them.
-        '[data-testid^="browse-cards-section-container"]>a>div{height:71px!important;' +
+        // Search: the category tiles as the app's (09/12/2026): the first
+        // four 71 high, with a smaller picture, the others 116 (92 on the
+        // site), and no "browse all" heading over them.
+        '[data-testid^="browse-cards-section-container"]>a>div{height:116px!important;' +
           'min-height:0!important;padding-bottom:0!important}' +
-        '[data-testid^="browse-cards-section-container"]>a img{width:64px!important;' +
+        '[data-testid^="browse-cards-section-container"]>a:nth-child(-n+4)>div{height:71px!important}' +
+        '[data-testid^="browse-cards-section-container"]>a:nth-child(-n+4) img{width:64px!important;' +
           'height:64px!important}' +
+        // The search field stays at the top while the page scrolls, on a
+        // dark band, as in the app (the page's containers stop being
+        // scrollers of their own, so it can stick).
+        'button[data-testid="search"]{position:sticky!important;top:16px!important;z-index:3!important;' +
+          'box-shadow:0 0 0 16px rgba(18,18,18,.94)!important}' +
+        '.mainContent:has(button[data-testid="search"]){overflow:visible!important}' +
+        '[data-main-scrollable-node]:has(button[data-testid="search"]){overflow-x:clip!important;' +
+          'overflow-y:visible!important}' +
         '[data-testid^="browse-cards-section-title"]{display:none!important}' +
         '[data-testid="browse-cards-section-container-0"]{margin-top:24px!important}';
       document.head.appendChild(bar);
