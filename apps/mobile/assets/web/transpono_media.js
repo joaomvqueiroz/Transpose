@@ -1036,6 +1036,21 @@
       html.transpono-bars-away #nav-bar-background {
         transform: translateY(-80px) !important;
       }
+      /* The chips row (Podcasts, Energia...) under the top bar: as in the
+         app, it leaves with the bar going down and comes back with it
+         going up (it scrolled away with the list and stayed away). */
+      ytmusic-section-list-renderer > #header:has(> ytmusic-chip-cloud-renderer) {
+        position: sticky !important;
+        top: var(--ytmusic-nav-bar-height, 64px) !important;
+        z-index: 3 !important;
+        background: rgba(3, 3, 3, .72) !important;
+        -webkit-backdrop-filter: blur(24px) saturate(180%);
+        backdrop-filter: blur(24px) saturate(180%);
+        transition: transform .22s ease !important;
+      }
+      html.transpono-bars-away ytmusic-section-list-renderer > #header:has(> ytmusic-chip-cloud-renderer) {
+        transform: translateY(calc(-100% - 80px - var(--tp-top, 0px))) !important;
+      }
       /* The song's tabs (A seguir, Letra, Comentarios, Relacionados) are
          drawn by the app, in one block with its own tabs: the site's row
          stays hidden. Opened, their panel has the app's #0F0F0F and leaves
@@ -1635,6 +1650,36 @@
         if (typeof window.__transponoPostFocus === 'function') window.__transponoPostFocus();
       } catch (_) {}
     }, {passive: true, capture: true});
+  }
+  // Two-page mode, browse page: the site's muted previews in its lists (the
+  // video in the middle of the screen plays by itself) never play. On the
+  // iPhone the engine lets one video play at a time, so a preview starting
+  // here paused the chosen video in the mini player; the previews also kept
+  // the phone busy. The YouTube app does not preview with a video playing.
+  // Shorts (played here, in the site's vertical player) and YouTube Music
+  // are left alone.
+  if (!window.__transponoNoPreviews && typeof HTMLMediaElement === 'function') {
+    window.__transponoNoPreviews = true;
+    const preview = media => {
+      if (!window.__transponoBrowseOnly || !media || media.tagName !== 'VIDEO') return false;
+      const host = window.location.hostname;
+      if (host.startsWith('music.') || !/(^|\.)youtube\.com$/.test(host)) return false;
+      const path = window.location.pathname;
+      return path !== '/watch' && !/^\/shorts(\/|$)/.test(path);
+    };
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      if (preview(this)) {
+        try { this.pause(); } catch (_) {}
+        return Promise.resolve();
+      }
+      return play.apply(this, arguments);
+    };
+    document.addEventListener('playing', event => {
+      if (preview(event.target)) {
+        try { event.target.pause(); } catch (_) {}
+      }
+    }, true);
   }
   // Two-page mode, browse page: a tap on a video (a /watch link) is handed to
   // the app, which plays it in its player page; this page stays where it is

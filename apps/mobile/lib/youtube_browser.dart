@@ -800,6 +800,16 @@ class WebViewYouTubeSession extends YouTubeBrowserSession {
       _navigationDelegate(
         onProgress: (int value) {
           _progress = value;
+          // The site's look and the app's bars as soon as the page is
+          // half there: YouTube Music only reports finished after all its
+          // resources, and the page showed undressed (its header under the
+          // clock, «Abrir o app», no bottom bar) for seconds. The bridge may
+          // run again at the end: it keeps its first install.
+          if (value >= 40 && _earlyBridge != _document) {
+            _earlyBridge = _document;
+            unawaited(_applyAppearance());
+            unawaited(_installBridge(early: true));
+          }
           _notify();
         },
         onPageStarted: (_) {
@@ -984,7 +994,12 @@ class WebViewYouTubeSession extends YouTubeBrowserSession {
     }
   }
 
-  Future<void> _installBridge() async {
+  /// The document the bridge was put in before it finished loading.
+  int _earlyBridge = -1;
+
+  /// [early]: the page is still loading; a failure then is not reported
+  /// (the install when it finishes tries again).
+  Future<void> _installBridge({bool early = false}) async {
     final int generation = _document;
     // Gecko's script relay can connect a moment after the page reports it
     // finished; give it a few seconds before treating the bridge as failed.
@@ -1030,10 +1045,10 @@ class WebViewYouTubeSession extends YouTubeBrowserSession {
           if (_disposed || generation != _document) return;
           continue;
         }
-        _bridgeFailed(generation, '$step: ${failure.message}');
+        if (!early) _bridgeFailed(generation, '$step: ${failure.message}');
         return;
       } on Object catch (failure) {
-        _bridgeFailed(generation, '$step: $failure');
+        if (!early) _bridgeFailed(generation, '$step: $failure');
         return;
       }
     }

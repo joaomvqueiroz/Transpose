@@ -43,14 +43,39 @@ abstract final class GlassBar {
     nativeGlassBar.value = false;
   }
 
-  static void attach(void Function(String name) onTap) => _onTap = onTap;
+  /// The pages that drive the bar, the last one on top (the player page
+  /// over the browse page). Only the top one updates the bar; when it
+  /// leaves, the one under it takes the bar back ([onResume]), so the bar
+  /// is never left hidden by a page that is gone, and two pages never
+  /// update it in turn.
+  static final List<(void Function(String), VoidCallback?)> _hosts = [];
+
+  static void attach(
+    void Function(String name) onTap, {
+    VoidCallback? onResume,
+  }) {
+    _hosts.removeWhere((host) => host.$1 == onTap);
+    _hosts.add((onTap, onResume));
+    _onTap = onTap;
+  }
 
   /// Whether [onTap] is the one the bar talks to now (a page that is leaving
   /// must not hide a bar the next page already took over).
   static bool isAttached(void Function(String name) onTap) => _onTap == onTap;
 
+  /// Whether some page still drives the bar.
+  static bool get hasHost => _onTap != null;
+
   static void detach(void Function(String name) onTap) {
-    if (_onTap == onTap) _onTap = null;
+    final bool top = _onTap == onTap;
+    _hosts.removeWhere((host) => host.$1 == onTap);
+    if (!top) return;
+    if (_hosts.isEmpty) {
+      _onTap = null;
+      return;
+    }
+    _onTap = _hosts.last.$1;
+    _hosts.last.$2?.call();
   }
 
   /// The icons the system has no symbol for (PNG, 3x): name → bytes.

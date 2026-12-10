@@ -6716,7 +6716,7 @@ class _GlassBarHostState extends State<_GlassBarHost> {
   @override
   void initState() {
     super.initState();
-    GlassBar.attach(_tap);
+    GlassBar.attach(_tap, onResume: _sync);
     _watched.addListener(_sync);
     _sync();
   }
@@ -6757,6 +6757,9 @@ class _GlassBarHostState extends State<_GlassBarHost> {
         });
       }());
     }
+    // A page under another one (the browse page under the player page)
+    // leaves the bar to the top one.
+    if (!GlassBar.isAttached(_tap)) return;
     final bars = pageYouTubeBars.value;
     GlassBar.update(
       // On the player page the bar leaves while the page is scrolled down.
@@ -6786,8 +6789,10 @@ class _GlassBarHostState extends State<_GlassBarHost> {
   @override
   void dispose() {
     _watched.removeListener(_sync);
-    if (GlassBar.isAttached(_tap)) GlassBar.update(visible: false);
+    // The page under it, if any, takes the bar back; with none, it hides.
+    final bool top = GlassBar.isAttached(_tap);
     GlassBar.detach(_tap);
+    if (top && !GlassBar.hasHost) GlassBar.update(visible: false);
     super.dispose();
   }
 
