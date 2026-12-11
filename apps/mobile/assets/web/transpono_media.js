@@ -1680,6 +1680,19 @@
         try { event.target.pause(); } catch (_) {}
       }
     }, true);
+    // The site's preview player stays over the card's picture even when it
+    // does not play: a tap then landed in it, the site opened the video
+    // here, and going back reloaded the list (its place lost). In the lists
+    // of the browse page it is not shown at all.
+    const hide = document.createElement('style');
+    hide.textContent = 'html.tp-no-previews #player-container-id { display: none !important; }';
+    (document.head || document.documentElement).appendChild(hide);
+    const mark = () => {
+      const fake = {tagName: 'VIDEO'};
+      document.documentElement.classList.toggle('tp-no-previews', preview(fake));
+    };
+    mark();
+    setInterval(mark, 500);
   }
   // Two-page mode, browse page: a tap on a video (a /watch link) is handed to
   // the app, which plays it in its player page; this page stays where it is
@@ -2096,6 +2109,8 @@
     let lastTry = 0;
     const giveSound = () => {
       if (window.__transponoAutoSound !== true) return;
+      // The iPhone's native copy is playing the sound: the page stays quiet.
+      if (window.__transponoNativeMuted === true) return;
       if (window.location.pathname !== '/watch') return;
       const video = document.querySelector('video.html5-main-video');
       if (!video || video.paused || !(video.muted || video.volume === 0)) return;
@@ -2119,6 +2134,10 @@
     for (const name of ['playing', 'volumechange', 'loadeddata']) {
       document.addEventListener(name, giveSound, true);
     }
+    // Muted on purpose (the native copy plays): no "Toque para ativar o som".
+    const quiet = document.createElement('style');
+    quiet.textContent = 'html.tp-native-audio .ytp-unmute { display: none !important; }';
+    (document.head || document.documentElement).appendChild(quiet);
     setInterval(giveSound, 500);
   }
   // WebView can reinject after an SPA navigation. Reuse MediaElementAudioSource

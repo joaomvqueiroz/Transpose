@@ -737,7 +737,19 @@ class WebViewYouTubeSession extends YouTubeBrowserSession {
         )
       : null;
 
+  /// Muted on purpose while the native copy plays the sound: the page's
+  /// own "Toque para ativar o som" is hidden then, and the page's sound is
+  /// not given back (see transpono_media.js, giveSound).
   Future<void> _setWebMuted(bool muted) => controller.runJavaScript('''(() => {
+    window.__transponoNativeMuted = $muted;
+    document.documentElement.classList.toggle('tp-native-audio', $muted);
+    // The site's own player too, or it would give its video the sound back
+    // (it was unmuted while the native copy was loading).
+    const element = document.getElementById('movie_player');
+    const player = element && (element.wrappedJSObject || element);
+    try {
+      if (player && $muted && typeof player.mute === 'function') player.mute();
+    } catch (_) {}
     const video = document.querySelector('video.html5-main-video') || document.querySelector('video');
     if (video) video.muted = $muted;
   })()''');
@@ -1569,7 +1581,9 @@ class WebViewYouTubeSession extends YouTubeBrowserSession {
         // page sends its frames, never the browse page nor Spotify's
         // hidden one.
         'window.__transponoPipFrames = ${usesGecko && iosSmallWindow.value && !browseOnly && !lowVideo};'
-        'window.__transponoAutoSound = ${!browseOnly && _native == null};'
+        // iPhone too: until the native copy plays (loading, or failed),
+        // the page's own sound is the only one; YouTube starts it muted.
+        'window.__transponoAutoSound = ${!browseOnly};'
         'window.__transponoAppMini = $appMini;'
         'window.__transponoAppMiniSurface = $appMiniSurface;'
         'if (window.__transponoSetAppMiniSurface) {'
