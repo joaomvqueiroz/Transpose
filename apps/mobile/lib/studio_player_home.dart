@@ -732,12 +732,11 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
     _miniControlsTimer?.cancel();
     if (!mounted) return;
     if (_miniControls != 0) setState(() => _miniControls = 0);
+    // After a moment the two buttons lose their dark discs but stay, as
+    // in the YouTube app: they never vanish (a tap then only brought them
+    // back, and seemed to do nothing).
     _miniControlsTimer = Timer(const Duration(seconds: 3), () {
-      if (!mounted) return;
-      setState(() => _miniControls = 1);
-      _miniControlsTimer = Timer(const Duration(seconds: 3), () {
-        if (mounted) setState(() => _miniControls = 2);
-      });
+      if (mounted) setState(() => _miniControls = 1);
     });
   }
 
@@ -798,9 +797,7 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
   /// See [pageToBottom]: YouTube itself on an iPhone without the system's
   /// glass bar.
   bool get _pageToBottomNow =>
-      Platform.isIOS &&
-      !nativeGlassBar.value &&
-      _songPlace == 'm.youtube.com';
+      Platform.isIOS && !nativeGlassBar.value && _songPlace == 'm.youtube.com';
 
   /// The bottom bar stands on the player page too (two pages, a YouTube
   /// video open, upright, adjustments closed).
@@ -2999,12 +2996,8 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
         velocity: velocity.distance > 500 ? velocity : Offset.zero,
       );
     } else if (expandIfTap) {
-      // With the buttons gone, the first tap only brings them back.
-      if (_miniControls == 2) {
-        _showMiniControls();
-      } else {
-        _expandMini();
-      }
+      // As in the YouTube app, a tap opens the video.
+      _expandMini();
     }
   }
 
@@ -3156,8 +3149,8 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
                   // Like the YouTube app's mini player: only pause on the
                   // left and close on the right.
                   Positioned(
-                    top: 9,
-                    left: 11,
+                    top: 2,
+                    left: 4,
                     child: Opacity(
                       opacity: small,
                       child: _MiniPlayerButton(
@@ -3185,8 +3178,8 @@ class _StudioVisualHomeState extends State<StudioVisualHome>
                     ),
                   ),
                   Positioned(
-                    top: 9,
-                    right: 11,
+                    top: 2,
+                    right: 4,
                     child: Opacity(
                       opacity: small,
                       child: _MiniPlayerButton(
@@ -7066,29 +7059,37 @@ class _MiniPlayerButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => IgnorePointer(
     ignoring: phase == 2,
-    child: AnimatedOpacity(
-      opacity: phase == 2 ? 0 : 1,
+    // A finger needs more than the 30 pt disc: a tap anywhere in a 44 pt
+    // square around it counts.
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onPressed,
+      child: Padding(padding: const EdgeInsets.all(7), child: _disc()),
+    ),
+  );
+
+  Widget _disc() => AnimatedOpacity(
+    opacity: phase == 2 ? 0 : 1,
+    duration: const Duration(milliseconds: 350),
+    child: AnimatedContainer(
       duration: const Duration(milliseconds: 350),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 350),
-        width: 30,
-        height: 30,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: phase == 0 ? const Color(0x73000000) : Colors.transparent,
-        ),
-        child: Material(
-          type: MaterialType.transparency,
-          shape: const CircleBorder(),
-          clipBehavior: Clip.antiAlias,
-          child: IconButton(
-            tooltip: tooltip,
-            onPressed: onPressed,
-            icon: Icon(icon, size: 20),
-            color: Colors.white,
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints.tightFor(width: 30, height: 30),
-          ),
+      width: 30,
+      height: 30,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: phase == 0 ? const Color(0x73000000) : Colors.transparent,
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        shape: const CircleBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: IconButton(
+          tooltip: tooltip,
+          onPressed: onPressed,
+          icon: Icon(icon, size: 20),
+          color: Colors.white,
+          padding: EdgeInsets.zero,
+          constraints: const BoxConstraints.tightFor(width: 30, height: 30),
         ),
       ),
     ),

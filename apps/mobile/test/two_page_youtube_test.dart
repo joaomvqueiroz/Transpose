@@ -353,17 +353,11 @@ void main() {
       expect(after.dx, closeTo(12, 0.5));
       expect(after.dy, lessThan(before.dy));
 
-      // After three seconds the two buttons are hollow, after three more
-      // they are gone: the first tap then only brings them back.
+      // After a while the two buttons are hollow but still there (as in
+      // the YouTube app): its "x" still works.
       await tester.pump(const Duration(seconds: 7));
       await tester.pumpAndSettle();
-      await tester.tapAt(
-        tester.getCenter(find.byKey(const Key('appMiniPlayerTouch'))) +
-            const Offset(0, 20),
-      );
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('appMiniPlayer')), findsOneWidget);
-      expect(find.text('Página de pesquisa'), findsOneWidget);
+      expect(find.byKey(const Key('appMiniPlayerClose')), findsOneWidget);
 
       // Its "x" pauses the video and takes the small window away; the
       // browse page stays.
