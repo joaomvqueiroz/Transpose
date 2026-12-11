@@ -287,6 +287,74 @@ const String _spotifyIosDressJs = r'''
     } else if (searchHome) {
       searchHome.remove();
     }
+    // Playlists, albums and artists: once the title has gone up, a bar
+    // stays at the top as in the app (back, the title, the green play
+    // button), in the page's own colour. The play button presses the
+    // page's own one.
+    if (!window.__transponoStickyBar) {
+      window.__transponoStickyBar = true;
+      const sticky = () => {
+        let bar = document.getElementById('transpono-sticky');
+        const list = /^\/(playlist|album|artist|show|collection\/tracks)(\/|$)/.test(location.pathname);
+        const title = list ? document.querySelector('main h1, [data-main-scrollable-node] h1, h1') : null;
+        const play = list ? document.querySelector('[data-testid="action-bar-row"] [data-testid="play-button"]') : null;
+        if (!bar) {
+          bar = document.createElement('div');
+          bar.id = 'transpono-sticky';
+          bar.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:40;display:flex;' +
+            'align-items:flex-end;box-sizing:border-box;padding:0 16px 8px 8px;' +
+            'padding-top:env(safe-area-inset-top, 0px);height:calc(env(safe-area-inset-top, 0px) + 56px);' +
+            'opacity:0;pointer-events:none;transition:opacity .2s ease;color:#fff;';
+          bar.innerHTML =
+            '<button type="button" data-tp="back" aria-label="Voltar" style="width:40px;height:40px;' +
+              'border:0;background:transparent;color:#fff;padding:0;display:flex;align-items:center;' +
+              'justify-content:center;flex:none"><svg width="24" height="24" viewBox="0 0 24 24">' +
+              '<path fill="currentColor" d="M15.96 1.29a1 1 0 0 1 0 1.42L6.67 12l9.29 9.29a1 1 0 1 1-1.42 1.42L4.54 12.71a1 1 0 0 1 0-1.42L14.54 1.29a1 1 0 0 1 1.42 0z"/></svg></button>' +
+            '<div data-tp="title" style="flex:1;min-width:0;margin:0 8px;font:700 16px/40px ' +
+              'CircularSp,-apple-system,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>' +
+            '<button type="button" data-tp="play" aria-label="Play" style="width:48px;height:48px;' +
+              'border:0;border-radius:50%;background:#1ed760;color:#000;padding:0;display:flex;' +
+              'align-items:center;justify-content:center;flex:none;margin-bottom:-4px"></button>';
+          bar.querySelector('[data-tp="back"]').addEventListener('click', () => history.back());
+          bar.querySelector('[data-tp="play"]').addEventListener('click', () => {
+            const own = document.querySelector('[data-testid="action-bar-row"] [data-testid="play-button"]');
+            if (own) own.click();
+          });
+          document.body.appendChild(bar);
+        }
+        // Under the bar (the clock's height and its own 56).
+        const away = !!title && !!play &&
+          title.getBoundingClientRect().bottom < (bar.offsetHeight || 56);
+        if (away) {
+          const name = (title.textContent || '').trim();
+          const t = bar.querySelector('[data-tp="title"]');
+          if (t.textContent !== name) t.textContent = name;
+          // The page's own colour (its header), darker, as the app's bar;
+          // looked for once per page.
+          if (bar.__page !== location.pathname) {
+            bar.__page = location.pathname;
+            let colour = '';
+            for (const e of document.querySelectorAll('main *, [data-main-scrollable-node] *')) {
+              const m = (getComputedStyle(e).backgroundImage || '').match(/linear-gradient\(rgb\((\d+), (\d+), (\d+)\)/);
+              if (m) { colour = m.slice(1, 4).map(v => Math.round(v * .55)).join(','); break; }
+            }
+            bar.style.background = colour ? 'rgb(' + colour + ')' : '#121212';
+          }
+          // The same pause/play mark as the page's button.
+          const mark = play.querySelector('svg');
+          const holder = bar.querySelector('[data-tp="play"]');
+          const html = mark ? mark.outerHTML : '';
+          if (holder.__mark !== html) { holder.__mark = html; holder.innerHTML = html; }
+        }
+        bar.style.opacity = away ? '1' : '0';
+        bar.style.pointerEvents = away ? 'auto' : 'none';
+      };
+      let frame = 0;
+      document.addEventListener('scroll', () => {
+        if (!frame) frame = requestAnimationFrame(() => { frame = 0; sticky(); });
+      }, {capture: true, passive: true});
+      setInterval(sticky, 700);
+    }
     if (nav && !document.getElementById('transpono-yt-nav')) {
       const bar = document.createElement('style');
       bar.id = 'transpono-yt-nav';
