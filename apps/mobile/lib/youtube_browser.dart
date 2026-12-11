@@ -583,7 +583,20 @@ abstract class YouTubeBrowserSession extends ChangeNotifier {
 
   /// This session's page state (search field focus, scroll direction)
   /// drives the app's floating controls.
-  bool publishesPageState = true;
+  bool get publishesPageState => _publishesPageState;
+  bool _publishesPageState = true;
+  set publishesPageState(bool value) {
+    if (value == _publishesPageState) return;
+    _publishesPageState = value;
+    // Taking over from the other page (a video or song just shrank): the
+    // next reading is published even if this page did not change, or the
+    // other page's state (its bars hidden) stayed and the bottom bar was
+    // left away.
+    if (value) pageStateRetake();
+  }
+
+  /// See [publishesPageState]: the next page reading counts as new.
+  void pageStateRetake() {}
 
   /// True only while Flutter places this player WebView in its small overlay.
   /// The page then renders just the video into the WebView's real viewport.
@@ -698,6 +711,12 @@ class WebViewYouTubeSession extends YouTubeBrowserSession {
   bool _barsMovedDuringRead = false;
   int _document = 0;
   int _snapshotRevision = -1;
+
+  @override
+  void pageStateRetake() {
+    _snapshotRevision = -1;
+    if (!_disposed) unawaited(refresh().catchError((Object _) {}));
+  }
   String? _pauseOnReadyVideoId;
   String? _focusOnReadyVideoId;
   int _pauseOnReadyDocument = 0;
